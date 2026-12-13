@@ -1,10 +1,18 @@
+# dependencies
 node_modules/
+
+# compiled output
 dist/
 coverage/
-*.log
 *.tsbuildinfo
 
-# Local environment files (keep .env.example tracked)
+# logs
+*.log
+
+# environment variables (secrets must never be committed)
 .env
 .env.*
 !.env.example
+
+# encrypted file storage (added in a later phase)
+storage/
