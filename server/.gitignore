@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+*.log
+*.tsbuildinfo
+
+# Local environment files (keep .env.example tracked)
+.env
+.env.*
+!.env.example
