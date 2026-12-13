@@ -1,0 +1,230 @@
+import type { Metadata } from "next";
+import {
+  ArrowRight,
+  CheckCircle2,
+  FileSignature,
+  Hash,
+  KeyRound,
+  KeySquare,
+  Laptop,
+  Lock,
+  Server,
+  ShieldCheck,
+} from "lucide-react";
+import { PageHeader } from "@/components/page-header";
+import { AlgorithmIcon } from "@/components/security/algorithm-icon";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { securityAlgorithms } from "@/lib/sample-data";
+
+export const metadata: Metadata = {
+  title: "Security Center",
+};
+
+const pipelineSteps = [
+  {
+    title: "Encrypt the file",
+    detail: "AES-256-GCM with a fresh 256-bit key",
+    icon: Lock,
+  },
+  {
+    title: "Protect the key",
+    detail: "RSA-OAEP wraps the AES key",
+    icon: KeySquare,
+  },
+  {
+    title: "Create the digest",
+    detail: "SHA3-256 fingerprints the ciphertext",
+    icon: Hash,
+  },
+  {
+    title: "Sign the digest",
+    detail: "RSA-PSS uses your private key",
+    icon: FileSignature,
+  },
+  {
+    title: "Upload ciphertext",
+    detail: "Only encrypted bytes reach the server",
+    icon: Server,
+  },
+];
+
+export default function SecurityPage() {
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Security Center"
+        description="See how each cryptographic algorithm protects your vault, and where it runs."
+      />
+
+      <Card className="overflow-hidden border-primary/20 bg-gradient-to-br from-primary/10 via-background to-background">
+        <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
+            <ShieldCheck className="size-6" />
+          </span>
+          <div className="flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-heading text-lg font-semibold">
+                Security by design
+              </h2>
+              <Badge variant="outline">Design preview</Badge>
+            </div>
+            <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
+              Six algorithms work together to protect passwords, file contents,
+              keys, integrity, and identity. Private keys and plaintext files
+              never leave your browser.
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+
+      <section className="space-y-3">
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <h2 className="font-heading text-lg font-semibold">
+              Algorithm responsibilities
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Each algorithm has one clear job.
+            </p>
+          </div>
+          <Badge variant="secondary">6 algorithms</Badge>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {securityAlgorithms.map((algorithm) => (
+            <Card key={algorithm.id} size="sm" className="h-full">
+              <CardHeader>
+                <div className="flex items-start justify-between gap-3">
+                  <AlgorithmIcon id={algorithm.id} />
+                  <Badge variant="outline">{algorithm.status}</Badge>
+                </div>
+                <CardDescription className="mt-2 uppercase tracking-wide">
+                  {algorithm.purpose}
+                </CardDescription>
+                <CardTitle>{algorithm.name}</CardTitle>
+              </CardHeader>
+              <CardContent className="flex-1">
+                <p className="text-sm text-muted-foreground">
+                  {algorithm.description}
+                </p>
+              </CardContent>
+              <CardFooter className="justify-between border-t bg-transparent">
+                <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                  Runs on
+                </span>
+                <span className="text-xs font-medium">{algorithm.location}</span>
+              </CardFooter>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      <Card id="pipeline">
+        <CardHeader className="border-b">
+          <CardTitle>Encryption pipeline</CardTitle>
+          <CardDescription>
+            What happens to a file between selection and storage.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {pipelineSteps.map((step, index) => (
+              <div
+                key={step.title}
+                className="relative rounded-xl border bg-muted/20 p-4"
+              >
+                <div className="mb-3 flex items-center justify-between">
+                  <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <step.icon className="size-4" />
+                  </span>
+                  <span className="text-[11px] font-medium text-muted-foreground">
+                    Step {index + 1}
+                  </span>
+                </div>
+                <p className="text-sm font-medium">{step.title}</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {step.detail}
+                </p>
+                {index < pipelineSteps.length - 1 && (
+                  <ArrowRight className="absolute top-1/2 -right-2.5 hidden size-4 -translate-y-1/2 text-muted-foreground/60 lg:block" />
+                )}
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      <section className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <Laptop className="size-4 text-primary" />
+              <CardTitle>Stays in your browser</CardTitle>
+            </div>
+            <CardDescription>
+              Sensitive values that never reach the backend.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <KeyOwnershipRow text="RSA private keys" safe />
+            <KeyOwnershipRow text="Plaintext file contents" safe />
+            <KeyOwnershipRow text="Unwrapped AES file keys" safe />
+            <KeyOwnershipRow text="Plaintext account password" safe />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <Server className="size-4 text-primary" />
+              <CardTitle>Stored by the server</CardTitle>
+            </div>
+            <CardDescription>
+              Only data that is safe to persist.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <KeyOwnershipRow text="Argon2id password hash" />
+            <KeyOwnershipRow text="RSA public keys" />
+            <KeyOwnershipRow text="Wrapped AES keys" />
+            <KeyOwnershipRow text="Encrypted file ciphertext" />
+            <KeyOwnershipRow text="File metadata and signatures" />
+          </CardContent>
+        </Card>
+      </section>
+
+      <div className="flex items-start gap-2 rounded-xl border border-dashed bg-muted/20 p-4 text-xs text-muted-foreground">
+        <KeyRound className="mt-0.5 size-4 shrink-0 text-primary" />
+        <p>
+          <span className="font-medium text-foreground">UI preview:</span> these
+          cards describe the planned design. Each algorithm will be implemented
+          and tested in a later phase before this page reports live status.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function KeyOwnershipRow({ text, safe }: { text: string; safe?: boolean }) {
+  return (
+    <div className="flex items-center gap-2 text-sm">
+      {safe ? (
+        <CheckCircle2 className="size-4 shrink-0 text-success" />
+      ) : (
+        <Lock className="size-4 shrink-0 text-muted-foreground/60" />
+      )}
+      <span className="text-muted-foreground">{text}</span>
+      <span className="ml-auto text-[11px] text-muted-foreground">
+        {safe ? "Private" : "Encrypted / public"}
+      </span>
+    </div>
+  );
+}
