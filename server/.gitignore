@@ -1,0 +1,11 @@
+# dependencies
+node_modules/
+
+# compiled output
+dist/
+
+# environment variables (secrets must never be committed)
+.env
+
+# encrypted file storage (added in a later phase)
+storage/
