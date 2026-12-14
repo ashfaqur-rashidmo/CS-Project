@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { ArrowRight, ShieldCheck } from "lucide-react";
-import { FeatureGrid } from "@/components/landing/feature-grid";
-import { Hero } from "@/components/landing/hero";
-import { HowItWorks } from "@/components/landing/how-it-works";
-import { AlgorithmShowcase } from "@/components/landing/algorithm-showcase";
-import { SiteFooter } from "@/components/landing/site-footer";
-import { SiteHeader } from "@/components/landing/site-header";
+import { FeatureGrid } from "@/components/HomePage/feature-grid";
+import { Hero } from "@/components/HomePage/hero";
+import { HowItWorks } from "@/components/HomePage/how-it-works";
+import { AlgorithmShowcase } from "@/components/HomePage/algorithm-showcase";
+import { SiteFooter } from "@/components/HomePage/Footer";
+import { SiteHeader } from "@/components/HomePage/Navbar";
 import { Button } from "@/components/ui/button";
 
 const quickStats = [
