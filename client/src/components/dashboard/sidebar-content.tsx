@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogOut } from "lucide-react";
+import { useLogout } from "@/components/auth/use-logout";
 import { BrandLogo } from "@/components/brand-logo";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
@@ -55,6 +56,7 @@ function NavigationLink({
 /** Sidebar contents reused by the desktop sidebar and the mobile sheet. */
 export function SidebarContent({ onNavigate, className }: SidebarContentProps) {
   const pathname = usePathname();
+  const logoutAndRedirect = useLogout();
 
   function isActive(href: string) {
     if (href === "/dashboard") {
@@ -118,14 +120,17 @@ export function SidebarContent({ onNavigate, className }: SidebarContentProps) {
 
         <Separator />
 
-        <Link
-          href="/login"
-          onClick={onNavigate}
-          className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+        <button
+          type="button"
+          onClick={async () => {
+            onNavigate?.();
+            await logoutAndRedirect();
+          }}
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
         >
           <LogOut className="size-4" />
           Log out
-        </Link>
+        </button>
       </div>
     </div>
   );

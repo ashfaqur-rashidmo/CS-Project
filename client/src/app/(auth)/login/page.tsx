@@ -1,20 +1,49 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { LogIn } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Loader2, LogIn } from "lucide-react";
 import { toast } from "sonner";
+import { useAuth } from "@/components/auth/auth-provider";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { ApiError } from "@/lib/api";
 
 export default function LoginPage() {
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  const { login } = useAuth();
+  const router = useRouter();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    toast.info("Sign-in preview", {
-      description: "Account authentication will be connected in a later phase.",
-    });
+
+    if (isSubmitting) {
+      return; // prevents duplicate submissions
+    }
+
+    const formData = new FormData(event.currentTarget);
+    const email = String(formData.get("email") ?? "");
+    const password = String(formData.get("password") ?? "");
+
+    setIsSubmitting(true);
+
+    try {
+      await login({ email, password });
+      toast.success("Signed in successfully");
+      router.replace("/dashboard");
+    } catch (error) {
+      toast.error(
+        error instanceof ApiError
+          ? error.message
+          : "Could not sign in. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -51,7 +80,7 @@ export default function LoginPage() {
               type="button"
               onClick={() =>
                 toast.info("Password reset is not available yet", {
-                  description: "This link will work after the auth backend is built.",
+                  description: "This link will work after the reset endpoint exists.",
                 })
               }
               className="text-xs font-medium text-primary hover:underline"
@@ -68,18 +97,9 @@ export default function LoginPage() {
           />
         </div>
 
-        <label className="flex items-center gap-2 text-sm text-muted-foreground">
-          <input
-            type="checkbox"
-            name="remember"
-            className="size-4 rounded border-input accent-primary"
-          />
-          Keep me signed in on this device
-        </label>
-
-        <Button type="submit" className="w-full">
-          <LogIn />
-          Sign in
+        <Button type="submit" className="w-full" disabled={isSubmitting}>
+          {isSubmitting ? <Loader2 className="animate-spin" /> : <LogIn />}
+          {isSubmitting ? "Signing in..." : "Sign in"}
         </Button>
       </form>
 
@@ -92,11 +112,6 @@ export default function LoginPage() {
       <Button variant="outline" className="w-full" asChild>
         <Link href="/register">Create an account</Link>
       </Button>
-
-      <p className="mt-6 rounded-lg border border-dashed bg-muted/20 p-3 text-center text-xs text-muted-foreground">
-        UI preview: authentication, sessions, and Argon2id password checks are
-        implemented in a later phase.
-      </p>
     </div>
   );
 }

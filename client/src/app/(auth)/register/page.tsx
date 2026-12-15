@@ -2,12 +2,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { UserPlus } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Loader2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
+import { useAuth } from "@/components/auth/auth-provider";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ApiError } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 function getPasswordStrength(password: string) {
@@ -63,24 +66,49 @@ function getPasswordStrength(password: string) {
 }
 
 export default function RegisterPage() {
+  const { register } = useAuth();
+  const router = useRouter();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const strength = getPasswordStrength(password);
   const passwordsDoNotMatch =
     confirmPassword.length > 0 && confirmPassword !== password;
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (isSubmitting) {
+      return; // prevents duplicate submissions
+    }
 
     if (passwordsDoNotMatch) {
       toast.error("Passwords do not match");
       return;
     }
 
-    toast.info("Account creation preview", {
-      description:
-        "Registration with Argon2id password hashing arrives in a later phase.",
-    });
+    const formData = new FormData(event.currentTarget);
+    const name = String(formData.get("fullName") ?? "");
+    const email = String(formData.get("email") ?? "");
+    const passwordValue = String(formData.get("password") ?? "");
+
+    setIsSubmitting(true);
+
+    try {
+      // Confirm password and terms are UI-only checks, so they are not sent.
+      // The backend hashes the password with Argon2id - never the browser.
+      await register({ name, email, password: passwordValue });
+      toast.success("Account created successfully");
+      router.replace("/dashboard");
+    } catch (error) {
+      toast.error(
+        error instanceof ApiError
+          ? error.message
+          : "Could not create the account. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -131,6 +159,8 @@ export default function RegisterPage() {
             placeholder="Create a strong password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
+            minLength={8}
+            maxLength={128}
             required
           />
           <div className="space-y-1.5 pt-1">
@@ -188,9 +218,9 @@ export default function RegisterPage() {
           </span>
         </label>
 
-        <Button type="submit" className="w-full">
-          <UserPlus />
-          Create account
+        <Button type="submit" className="w-full" disabled={isSubmitting}>
+          {isSubmitting ? <Loader2 className="animate-spin" /> : <UserPlus />}
+          {isSubmitting ? "Creating account..." : "Create account"}
         </Button>
       </form>
 
@@ -199,11 +229,6 @@ export default function RegisterPage() {
         <Link href="/login" className="font-medium text-primary hover:underline">
           Sign in
         </Link>
-      </p>
-
-      <p className="mt-6 rounded-lg border border-dashed bg-muted/20 p-3 text-center text-xs text-muted-foreground">
-        UI preview: Argon2id hashing, MongoDB storage, and session creation are
-        implemented in a later phase.
       </p>
     </div>
   );

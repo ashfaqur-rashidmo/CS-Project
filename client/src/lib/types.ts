@@ -53,6 +53,16 @@ export type SecurityAlgorithm = {
   status: "Planned" | "In progress" | "Implemented";
 };
 
+// Safe user fields returned by the auth API. Never contains passwordHash.
+export type AuthUser = {
+  id: string;
+  name: string;
+  email: string;
+  createdAt: string;
+  publicSigningKey: string | null;
+  publicEncryptionKey: string | null;
+};
+
 export type SampleUser = {
   name: string;
   email: string;
