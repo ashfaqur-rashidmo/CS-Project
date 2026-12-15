@@ -11,9 +11,10 @@
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
+    "allowJs": true,
     "sourceMap": true,
     "types": ["node"]
   },
-  "include": ["index.js"],
+  "include": ["**/*.ts", "**/*.js"],
   "exclude": ["node_modules", "dist"]
 }
