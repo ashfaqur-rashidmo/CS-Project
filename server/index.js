@@ -1,47 +1,56 @@
+import "dotenv/config";
 import express from "express";
-import dotenv from "dotenv";
 import cors from "cors";
-import { MongoClient } from 'mongodb';
+import cookieParser from "cookie-parser";
+import mongoose from "mongoose";
+import authRouter from "./routes/auth.js";
+import { validateOrigin } from "./middleware/validateOrigin.js";
 
+const PORT = Number(process.env.PORT) || 8000;
+const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:3000";
 
-dotenv.config();
-
-
-// connect to database
-const client = new MongoClient(process.env.MONGODB_URI);
-
-export async function connectToMongoDB() {
+async function startServer() {
+  // 1. Connect to MongoDB before serving any request.
   try {
-    await client.connect();
-    console.log("You successfully connected to MongoDB!");
-    return client;
-  } catch (err) {
-    console.dir(err);
+    await mongoose.connect(process.env.MONGODB_URI);
+    console.log(`Connected to MongoDB (database: ${mongoose.connection.name})`);
+  } catch (error) {
+    console.error(
+      "Could not connect to MongoDB. Check MONGODB_URI and that the database is running."
+    );
+    process.exit(1);
   }
+
+  const app = express();
+
+  // 2. Global middleware.
+  // credentials: true lets the browser send the session cookie.
+  app.use(cors({ origin: CLIENT_URL, credentials: true }));
+  app.use(express.json());
+  app.use(cookieParser());
+  app.use(validateOrigin);
+
+  // 3. Routes.
+  app.get("/", (req, res) => {
+    res.send("Secure File System!");
+  });
+  app.use("/api/auth", authRouter);
+
+  // 4. Unknown routes.
+  app.use((req, res) => {
+    res.status(404).json({ error: "Route not found." });
+  });
+
+  // 5. Central error handler: details stay in the server log,
+  // clients only get a generic message.
+  app.use((error, req, res, next) => {
+    console.error(error);
+    res.status(500).json({ error: "Something went wrong." });
+  });
+
+  app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+  });
 }
 
-// Call this only when your application terminates
-export async function disconnectFromMongoDB() {
-  await client.close();
-}
-
-const connectedClient = await connectToMongoDB();
-
-const db = connectedClient.db("secure-file-vault");
-
-const usersCollection = db.collection("users");
-
-const app = express();
-const PORT = process.env.PORT || 8000;
-
-app.use(express.json());
-app.use(cors());
-
-app.get("/", (req, res) => {
-  res.send("Secure File System!");
-})
-
-
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-})
+startServer();
