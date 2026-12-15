@@ -16,6 +16,7 @@ const router = express.Router();
 const MIN_PASSWORD_LENGTH = 8;
 // Long inputs are rejected, but passwords are never shortened.
 const MAX_PASSWORD_LENGTH = 128;
+const MAX_NAME_LENGTH = 80;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // The only user fields that are ever sent to the client.
@@ -45,6 +46,10 @@ function readRegistrationInput(body = {}) {
 function validateRegistration({ name, email, password }) {
   if (!name) {
     return "Name is required.";
+  }
+
+  if (name.length > MAX_NAME_LENGTH) {
+    return `Name must be at most ${MAX_NAME_LENGTH} characters.`;
   }
 
   if (!EMAIL_PATTERN.test(email)) {
@@ -116,6 +121,11 @@ router.post("/login", async (req, res, next) => {
 
     if (!EMAIL_PATTERN.test(email) || !password) {
       return res.status(400).json({ error: "Email and password are required." });
+    }
+
+    // Reject extreme lengths early to avoid unnecessary password hashing work.
+    if (password.length > MAX_PASSWORD_LENGTH) {
+      return res.status(401).json({ error: "Invalid email or password." });
     }
 
     const user = await User.findOne({ email });
