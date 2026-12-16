@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
-import { encryptFileForUpload } from "@/lib/crypto/vault";
+import { encryptFileForUpload } from "@/lib/crypto-algo/vault";
 import { uploadEncryptedFile } from "@/lib/files-api";
 import { formatFileSize } from "@/lib/format";
 import { cn } from "@/lib/utils";

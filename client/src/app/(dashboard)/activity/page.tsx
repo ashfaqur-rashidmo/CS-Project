@@ -1,26 +1,15 @@
 import type { Metadata } from "next";
-import { Download, ShieldAlert, Trash2, Upload } from "lucide-react";
-import { ActivityLog } from "@/components/activity/activity-log";
+import { Activity } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
-import { StatCard } from "@/components/stat-card";
-import { sampleActivity } from "@/lib/sample-data";
+import { Card, CardContent } from "@/components/ui/card";
 
 export const metadata: Metadata = {
   title: "Activity History",
 };
 
+// There is no activity-log API yet, so the page shows an honest empty state
+// instead of invented events.
 export default function ActivityPage() {
-  const uploadCount = sampleActivity.filter((item) => item.type === "upload").length;
-  const downloadCount = sampleActivity.filter(
-    (item) => item.type === "download"
-  ).length;
-  const securityCount = sampleActivity.filter((item) =>
-    ["login", "key", "security"].includes(item.type)
-  ).length;
-  const deletionCount = sampleActivity.filter(
-    (item) => item.type === "delete"
-  ).length;
-
   return (
     <div className="space-y-6">
       <PageHeader
@@ -28,29 +17,18 @@ export default function ActivityPage() {
         description="Review uploads, downloads, sign-ins, key events, and security alerts."
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard title="Uploads" value={String(uploadCount)} icon={Upload} />
-        <StatCard
-          title="Downloads"
-          value={String(downloadCount)}
-          icon={Download}
-          tone="neutral"
-        />
-        <StatCard
-          title="Security events"
-          value={String(securityCount)}
-          icon={ShieldAlert}
-          tone="warning"
-        />
-        <StatCard
-          title="Deletions"
-          value={String(deletionCount)}
-          icon={Trash2}
-          tone="neutral"
-        />
-      </div>
-
-      <ActivityLog activities={sampleActivity} />
+      <Card>
+        <CardContent className="flex flex-col items-center justify-center py-16 text-center">
+          <span className="mb-4 flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+            <Activity className="size-6" />
+          </span>
+          <h2 className="font-medium">No activity recorded yet</h2>
+          <p className="mt-1 max-w-md text-sm text-muted-foreground">
+            Uploads, downloads, sign-ins, and security events will appear here
+            once the backend records them.
+          </p>
+        </CardContent>
+      </Card>
     </div>
   );
 }

@@ -34,7 +34,7 @@ import {
   generateDemoKeys,
   validateMessageForKey,
   type RsaKeyPair,
-} from "@/lib/crypto/rsa";
+} from "@/lib/crypto-algo/rsa";
 
 type DemoState = {
   keys: RsaKeyPair | null;

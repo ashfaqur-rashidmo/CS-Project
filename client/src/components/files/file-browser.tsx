@@ -57,7 +57,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ApiError } from "@/lib/api";
-import { decryptDownloadedFile } from "@/lib/crypto/vault";
+import { decryptDownloadedFile } from "@/lib/crypto-algo/vault";
 import {
   deleteFile,
   downloadEncryptedFileBlob,

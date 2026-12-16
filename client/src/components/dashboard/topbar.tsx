@@ -14,7 +14,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { allNavigation } from "@/lib/navigation";
-import { sampleNotifications } from "@/lib/sample-data";
 import { MobileSidebar } from "./mobile-sidebar";
 import { UserMenu } from "./user-menu";
 
@@ -45,25 +44,14 @@ export function Topbar() {
               aria-label="Notifications"
             >
               <Bell />
-              <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-primary" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-80">
-            <DropdownMenuLabel className="flex items-center justify-between">
-              <span>Notifications</span>
-              <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
-                {sampleNotifications.length} new
-              </span>
-            </DropdownMenuLabel>
+            <DropdownMenuLabel>Notifications</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            {sampleNotifications.map((notification) => (
-              <DropdownMenuItem key={notification.id} className="flex-col items-start gap-0.5">
-                <span className="text-sm font-medium">{notification.title}</span>
-                <span className="text-xs text-muted-foreground">
-                  {notification.description}
-                </span>
-              </DropdownMenuItem>
-            ))}
+            <p className="px-2 py-6 text-center text-sm text-muted-foreground">
+              No notifications yet.
+            </p>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
               <Link href="/activity" className="justify-center text-sm text-primary">

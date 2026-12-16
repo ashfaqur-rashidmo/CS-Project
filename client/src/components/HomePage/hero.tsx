@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import {
   ArrowRight,
@@ -8,6 +10,7 @@ import {
   Lock,
   Sparkles,
 } from "lucide-react";
+import { useAuth } from "@/components/auth/auth-provider";
 import { FileTypeIcon } from "@/components/file-type-icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,6 +20,7 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const trustPoints = [
   "Client-side encryption",
@@ -33,6 +37,8 @@ const fileProtections = [
 
 /** Top section of the landing page. */
 export function Hero() {
+  const { user, isLoading } = useAuth();
+
   return (
     <section className="relative overflow-hidden border-b">
       <div className="bg-grid mask-fade absolute inset-0 opacity-60" />
@@ -59,12 +65,24 @@ export function Hero() {
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button size="lg" asChild>
-              <Link href="/register">
-                Create your vault
-                <ArrowRight />
-              </Link>
-            </Button>
+            {isLoading ? (
+              // Avoid flashing the signed-out CTA before the session is known.
+              <Skeleton className="h-9 w-44" />
+            ) : user ? (
+              <Button size="lg" asChild>
+                <Link href="/dashboard">
+                  Go to Dashboard
+                  <ArrowRight />
+                </Link>
+              </Button>
+            ) : (
+              <Button size="lg" asChild>
+                <Link href="/register">
+                  Create your vault
+                  <ArrowRight />
+                </Link>
+              </Button>
+            )}
             <Button size="lg" variant="outline" asChild>
               <Link href="#security">Explore the security</Link>
             </Button>
@@ -97,10 +115,16 @@ export function Hero() {
                     </p>
                   </div>
                 </div>
-                <Badge variant="secondary" className="shrink-0">
-                  <Lock className="size-3" />
-                  Encrypted
-                </Badge>
+                <div className="flex shrink-0 flex-col items-end gap-1">
+                  <Badge variant="secondary">
+                    <Lock className="size-3" />
+                    Encrypted
+                  </Badge>
+                  {/* This card illustrates the product; it is not real user data. */}
+                  <Badge variant="outline" className="text-[10px]">
+                    Example
+                  </Badge>
+                </div>
               </div>
             </CardHeader>
             <CardContent className="space-y-3">

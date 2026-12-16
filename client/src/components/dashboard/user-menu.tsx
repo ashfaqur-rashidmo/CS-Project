@@ -1,7 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronDown, LogOut, Settings, ShieldCheck, User } from "lucide-react";
+import {
+  ChevronDown,
+  LayoutDashboard,
+  LogOut,
+  Settings,
+  User,
+} from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { useLogout } from "@/components/auth/use-logout";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -14,18 +20,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { getInitials } from "@/lib/format";
 
-function getInitials(name: string) {
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .map((word) => word[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-}
-
-/** Avatar button and dropdown in the top navigation bar. */
+/** Avatar button and dropdown, used in the dashboard topbar and the landing navbar. */
 export function UserMenu() {
   const { user } = useAuth();
   const logoutAndRedirect = useLogout();
@@ -63,15 +60,15 @@ export function UserMenu() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link href="/profile">
-            <User />
-            Profile
+          <Link href="/dashboard">
+            <LayoutDashboard />
+            Dashboard
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href="/security">
-            <ShieldCheck />
-            Security Center
+          <Link href="/profile">
+            <User />
+            Profile
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
@@ -83,7 +80,7 @@ export function UserMenu() {
         <DropdownMenuSeparator />
         <DropdownMenuItem className="text-destructive" onClick={logoutAndRedirect}>
           <LogOut />
-          Log out
+          Sign out
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

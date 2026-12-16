@@ -4,7 +4,7 @@ import { AlgorithmIcon } from "@/components/security/algorithm-icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { securityAlgorithms } from "@/lib/sample-data";
+import { securityAlgorithms } from "@/lib/security-algorithms";
 import { SectionHeading } from "./section-heading";
 
 /** Landing page overview of the six planned algorithms. */

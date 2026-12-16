@@ -5,11 +5,8 @@ import { usePathname } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { useLogout } from "@/components/auth/use-logout";
 import { BrandLogo } from "@/components/brand-logo";
-import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
-import { formatFileSize, getStoragePercentage } from "@/lib/format";
 import { accountNavigation, mainNavigation } from "@/lib/navigation";
-import { storageUsage } from "@/lib/sample-data";
 import { cn } from "@/lib/utils";
 
 type SidebarContentProps = {
@@ -66,11 +63,6 @@ export function SidebarContent({ onNavigate, className }: SidebarContentProps) {
     return pathname === href || pathname.startsWith(`${href}/`);
   }
 
-  const storagePercentage = getStoragePercentage(
-    storageUsage.usedBytes,
-    storageUsage.totalBytes
-  );
-
   return (
     <div className={cn("flex h-full flex-col gap-6 p-4", className)}>
       <BrandLogo className="px-2 py-1" />
@@ -106,18 +98,6 @@ export function SidebarContent({ onNavigate, className }: SidebarContentProps) {
       </nav>
 
       <div className="space-y-3">
-        <div className="rounded-xl border bg-background/60 p-3">
-          <div className="mb-2 flex items-center justify-between text-xs">
-            <span className="font-medium">Storage</span>
-            <span className="text-muted-foreground">{storagePercentage}%</span>
-          </div>
-          <Progress value={storagePercentage} className="h-1.5" />
-          <p className="mt-2 text-[11px] text-muted-foreground">
-            {formatFileSize(storageUsage.usedBytes)} of{" "}
-            {formatFileSize(storageUsage.totalBytes)} used
-          </p>
-        </div>
-
         <Separator />
 
         <button

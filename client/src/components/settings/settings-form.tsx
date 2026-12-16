@@ -83,8 +83,10 @@ export function SettingsForm() {
   const activeTheme = theme ?? "system";
 
   function saveSettings() {
-    toast.success("Preferences saved locally", {
-      description: "These settings will be stored in MongoDB once the backend is connected.",
+    // Honest feedback: only the theme is really persisted (by next-themes).
+    toast.info("Settings are not saved yet", {
+      description:
+        "Only the appearance choice is stored on this device. The other preferences need a settings API.",
     });
   }
 

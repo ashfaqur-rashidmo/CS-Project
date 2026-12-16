@@ -30,33 +30,6 @@ export type VaultFileRecord = {
   createdAt: string;
 };
 
-// Legacy/sample shape (used by old mock UI pieces).
-export type VaultFile = {
-  id: string;
-  name: string;
-  category: FileCategory;
-  sizeBytes: number;
-  uploadedAt: string;
-  encrypted: boolean;
-};
-
-export type ActivityType =
-  | "upload"
-  | "download"
-  | "delete"
-  | "login"
-  | "key"
-  | "security";
-
-export type ActivityItem = {
-  id: string;
-  type: ActivityType;
-  title: string;
-  description: string;
-  timestamp: string;
-  device: string;
-};
-
 export type AlgorithmId =
   | "password-hashing"
   | "file-encryption"
@@ -82,12 +55,4 @@ export type AuthUser = {
   createdAt: string;
   publicSigningKey: string | null;
   publicEncryptionKey: string | null;
-};
-
-export type SampleUser = {
-  name: string;
-  email: string;
-  initials: string;
-  accountType: string;
-  memberSince: string;
 };

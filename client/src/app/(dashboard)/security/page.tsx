@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { AlgorithmIcon } from "@/components/security/algorithm-icon";
+import { DhDemo } from "@/components/security/dh-demo";
 import { RsaDemo } from "@/components/security/rsa-demo";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -23,7 +24,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { securityAlgorithms } from "@/lib/sample-data";
+import { securityAlgorithms } from "@/lib/security-algorithms";
 
 export const metadata: Metadata = {
   title: "Security Center",
@@ -130,6 +131,8 @@ export default function SecurityPage() {
 
       <RsaDemo />
 
+      <DhDemo />
+
       <Card id="pipeline">
         <CardHeader className="border-b">
           <div className="flex flex-wrap items-center gap-2">
@@ -182,8 +185,8 @@ export default function SecurityPage() {
           <CardContent className="space-y-3">
             <KeyOwnershipRow text="Plaintext account password is entered in the browser (not stored by frontend code)" safe />
             <KeyOwnershipRow text="Textbook RSA demo runs locally in the browser (educational only)" safe />
-            <KeyOwnershipRow text="No real RSA private keys are generated/stored for file encryption" />
-            <KeyOwnershipRow text="No real file encryption/upload pipeline is implemented yet" />
+            <KeyOwnershipRow text="AES-256-GCM file encryption + encrypted upload" safe />
+            <KeyOwnershipRow text="No real RSA-OAEP/PSS private keys are generated/stored yet" />
           </CardContent>
         </Card>
 
@@ -202,7 +205,7 @@ export default function SecurityPage() {
             <KeyOwnershipRow text="Argon2id password hash (not plaintext password)" />
             <KeyOwnershipRow text="Session token hash + session expiry (for authentication)" />
             <KeyOwnershipRow text="No RSA public/private keys stored for vault file encryption" />
-            <KeyOwnershipRow text="No wrapped AES keys / encrypted file ciphertext stored yet" />
+            <KeyOwnershipRow text="Wrapped AES keys + encrypted file ciphertext (GridFS)" safe />
           </CardContent>
         </Card>
       </section>
@@ -211,9 +214,10 @@ export default function SecurityPage() {
         <KeyRound className="mt-0.5 size-4 shrink-0 text-primary" />
         <p>
           <span className="font-medium text-foreground">Status note:</span> Argon2id
-          authentication is implemented. The RSA section on this page is a
-          textbook educational demo only. AES-256-GCM, RSA-OAEP, RSA-PSS,
-          SHA3-256, and Diffie-Hellman vault flows are not fully implemented yet.
+          authentication, AES-256-GCM file encryption, and encrypted file
+          storage are implemented. The RSA and Diffie-Hellman sections on this
+          page are educational demonstrations only. RSA-OAEP, RSA-PSS, SHA3-256,
+          and Diffie-Hellman vault key management are not implemented yet.
         </p>
       </div>
     </div>
