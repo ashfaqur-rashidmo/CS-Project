@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { AlgorithmIcon } from "@/components/security/algorithm-icon";
+import { RsaDemo } from "@/components/security/rsa-demo";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -74,12 +75,12 @@ export default function SecurityPage() {
               <h2 className="font-heading text-lg font-semibold">
                 Security by design
               </h2>
-              <Badge variant="outline">Design preview</Badge>
+              <Badge variant="outline">Project status view</Badge>
             </div>
             <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
-              Six algorithms work together to protect passwords, file contents,
-              keys, integrity, and identity. Private keys and plaintext files
-              never leave your browser.
+              This page shows the vault&apos;s planned cryptographic design and the
+              current implementation status. Only features that are actually
+              implemented are marked as implemented.
             </p>
           </div>
         </CardContent>
@@ -127,11 +128,16 @@ export default function SecurityPage() {
         </div>
       </section>
 
+      <RsaDemo />
+
       <Card id="pipeline">
         <CardHeader className="border-b">
-          <CardTitle>Encryption pipeline</CardTitle>
+          <div className="flex flex-wrap items-center gap-2">
+            <CardTitle>Planned encryption pipeline</CardTitle>
+            <Badge variant="outline">Planned design</Badge>
+          </div>
           <CardDescription>
-            What happens to a file between selection and storage.
+            Planned flow for a file between selection and storage (not fully implemented yet).
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -167,17 +173,17 @@ export default function SecurityPage() {
           <CardHeader>
             <div className="flex items-center gap-2">
               <Laptop className="size-4 text-primary" />
-              <CardTitle>Stays in your browser</CardTitle>
+              <CardTitle>Current browser-side behavior</CardTitle>
             </div>
             <CardDescription>
-              Sensitive values that never reach the backend.
+              What the current implementation actually does in the browser.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            <KeyOwnershipRow text="RSA private keys" safe />
-            <KeyOwnershipRow text="Plaintext file contents" safe />
-            <KeyOwnershipRow text="Unwrapped AES file keys" safe />
-            <KeyOwnershipRow text="Plaintext account password" safe />
+            <KeyOwnershipRow text="Plaintext account password is entered in the browser (not stored by frontend code)" safe />
+            <KeyOwnershipRow text="Textbook RSA demo runs locally in the browser (educational only)" safe />
+            <KeyOwnershipRow text="No real RSA private keys are generated/stored for file encryption" />
+            <KeyOwnershipRow text="No real file encryption/upload pipeline is implemented yet" />
           </CardContent>
         </Card>
 
@@ -185,18 +191,18 @@ export default function SecurityPage() {
           <CardHeader>
             <div className="flex items-center gap-2">
               <Server className="size-4 text-primary" />
-              <CardTitle>Stored by the server</CardTitle>
+              <CardTitle>Currently stored by the server</CardTitle>
             </div>
             <CardDescription>
-              Only data that is safe to persist.
+              Actual data stored by the current backend implementation.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            <KeyOwnershipRow text="Argon2id password hash" />
-            <KeyOwnershipRow text="RSA public keys" />
-            <KeyOwnershipRow text="Wrapped AES keys" />
-            <KeyOwnershipRow text="Encrypted file ciphertext" />
-            <KeyOwnershipRow text="File metadata and signatures" />
+            <KeyOwnershipRow text="User account record (name, email, createdAt)" />
+            <KeyOwnershipRow text="Argon2id password hash (not plaintext password)" />
+            <KeyOwnershipRow text="Session token hash + session expiry (for authentication)" />
+            <KeyOwnershipRow text="No RSA public/private keys stored for vault file encryption" />
+            <KeyOwnershipRow text="No wrapped AES keys / encrypted file ciphertext stored yet" />
           </CardContent>
         </Card>
       </section>
@@ -204,9 +210,10 @@ export default function SecurityPage() {
       <div className="flex items-start gap-2 rounded-xl border border-dashed bg-muted/20 p-4 text-xs text-muted-foreground">
         <KeyRound className="mt-0.5 size-4 shrink-0 text-primary" />
         <p>
-          <span className="font-medium text-foreground">UI preview:</span> these
-          cards describe the planned design. Each algorithm will be implemented
-          and tested in a later phase before this page reports live status.
+          <span className="font-medium text-foreground">Status note:</span> Argon2id
+          authentication is implemented. The RSA section on this page is a
+          textbook educational demo only. AES-256-GCM, RSA-OAEP, RSA-PSS,
+          SHA3-256, and Diffie-Hellman vault flows are not fully implemented yet.
         </p>
       </div>
     </div>
@@ -223,7 +230,7 @@ function KeyOwnershipRow({ text, safe }: { text: string; safe?: boolean }) {
       )}
       <span className="text-muted-foreground">{text}</span>
       <span className="ml-auto text-[11px] text-muted-foreground">
-        {safe ? "Private" : "Encrypted / public"}
+        {safe ? "Current" : "Not implemented"}
       </span>
     </div>
   );

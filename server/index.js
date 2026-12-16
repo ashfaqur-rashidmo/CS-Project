@@ -4,6 +4,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import mongoose from "mongoose";
 import authRouter from "./routes/auth.js";
+import filesRouter from "./routes/files.js";
 import { validateOrigin } from "./middleware/validateOrigin.js";
 
 const PORT = Number(process.env.PORT) || 8000;
@@ -35,6 +36,7 @@ async function MongoDbConnect() {
     res.send("Secure File System!");
   });
   app.use("/api/auth", authRouter);
+  app.use("/api/files", filesRouter);
 
   // 4. Unknown routes.
   app.use((req, res) => {

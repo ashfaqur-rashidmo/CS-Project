@@ -1,12 +1,23 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Download, Grid2X2, List, Search, SearchX, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  AlertTriangle,
+  Download,
+  Grid2X2,
+  List,
+  Loader2,
+  Lock,
+  Search,
+  SearchX,
+  Trash2,
+} from "lucide-react";
 import { toast } from "sonner";
 import {
   FileTypeIcon,
   fileCategoryLabels,
 } from "@/components/file-type-icon";
+import { PasswordInput } from "@/components/auth/password-input";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,7 +31,16 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -36,8 +56,15 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { ApiError } from "@/lib/api";
+import { decryptDownloadedFile } from "@/lib/crypto/vault";
+import {
+  deleteFile,
+  downloadEncryptedFileBlob,
+  listFiles,
+} from "@/lib/files-api";
 import { formatFileSize } from "@/lib/format";
-import type { FileCategory, VaultFile } from "@/lib/types";
+import type { FileCategory, VaultFileRecord } from "@/lib/types";
 
 type CategoryFilter = "all" | FileCategory;
 type ViewMode = "grid" | "list";
@@ -47,48 +74,211 @@ const categoryOptions = Object.entries(fileCategoryLabels) as [
   string,
 ][];
 
-function showDownloadPreview(file: VaultFile) {
-  toast.info("Download preview", {
-    description: `${file.name} will be decrypted in the browser once the backend is connected.`,
-  });
+function categoryFromMimeType(mimeType: string, name: string): FileCategory {
+  const lowerName = name.toLowerCase();
+  const mime = (mimeType || "").toLowerCase();
+
+  if (mime.startsWith("image/")) return "image";
+  if (mime.startsWith("video/")) return "video";
+  if (mime.startsWith("audio/")) return "audio";
+  if (mime.includes("pdf") || mime.includes("word") || mime.includes("document") || mime.includes("text") || mime.includes("spreadsheet") || mime.includes("presentation")) return "document";
+  if (mime.includes("zip") || mime.includes("rar") || mime.includes("7z") || mime.includes("tar") || mime.includes("gzip")) return "archive";
+  if (mime.includes("javascript") || mime.includes("json") || mime.includes("xml") || mime.includes("html") || mime.includes("css")) return "code";
+
+  const ext = lowerName.split(".").pop() || "";
+  if (["png","jpg","jpeg","gif","webp","svg","bmp"].includes(ext)) return "image";
+  if (["mp4","mov","avi","mkv","webm"].includes(ext)) return "video";
+  if (["mp3","wav","ogg","m4a","flac"].includes(ext)) return "audio";
+  if (["pdf","doc","docx","txt","md","rtf","xls","xlsx","ppt","pptx","csv"].includes(ext)) return "document";
+  if (["zip","rar","7z","tar","gz"].includes(ext)) return "archive";
+  if (["js","ts","tsx","jsx","py","java","c","cpp","cs","sql","json","xml","html","css","sh"].includes(ext)) return "code";
+  return "other";
 }
 
-function showDeleteInfo(file: VaultFile) {
-  toast.error("Delete preview", {
-    description: `${file.name} was not removed. File operations arrive in a later phase.`,
-  });
+function formatDate(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleString();
 }
 
-/** Searchable, filterable file list with grid and table views. */
-export function FileBrowser({ files }: { files: VaultFile[] }) {
+function triggerBrowserDownload(bytes: Uint8Array, fileName: string, mimeType: string) {
+  const copy = new Uint8Array(bytes); // ensure a plain ArrayBuffer-backed copy
+  const blob = new Blob([copy.buffer], { type: mimeType || "application/octet-stream" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = fileName || "download";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+export function FileBrowser() {
+  const [files, setFiles] = useState<VaultFileRecord[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
   const [searchTerm, setSearchTerm] = useState("");
   const [category, setCategory] = useState<CategoryFilter>("all");
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
-  const [fileToDelete, setFileToDelete] = useState<VaultFile | null>(null);
 
-  // Filtering happens in the browser because this page currently uses
-  // sample data. Later it can filter API results in the same way.
+  const [fileToDelete, setFileToDelete] = useState<VaultFileRecord | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const [fileToDownload, setFileToDownload] = useState<VaultFileRecord | null>(null);
+  const [vaultPassword, setVaultPassword] = useState("");
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+
+  const loadFiles = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError(null);
+    try {
+      const data = await listFiles();
+      setFiles(data);
+    } catch (error) {
+      const message = error instanceof ApiError ? error.message : "Could not load files.";
+      setLoadError(message);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadInitialFiles() {
+      try {
+        const data = await listFiles();
+        if (!cancelled) setFiles(data);
+      } catch (error) {
+        const message = error instanceof ApiError ? error.message : "Could not load files.";
+        if (!cancelled) setLoadError(message);
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    }
+
+    void loadInitialFiles();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const filteredFiles = useMemo(() => {
     const normalizedSearch = searchTerm.trim().toLowerCase();
-
     return files.filter((file) => {
       const matchesSearch =
         normalizedSearch === "" ||
-        file.name.toLowerCase().includes(normalizedSearch);
-      const matchesCategory =
-        category === "all" || file.category === category;
-
+        file.originalName.toLowerCase().includes(normalizedSearch);
+      const cat = categoryFromMimeType(file.mimeType, file.originalName);
+      const matchesCategory = category === "all" || cat === category;
       return matchesSearch && matchesCategory;
     });
   }, [files, searchTerm, category]);
 
-  function confirmDelete() {
-    if (!fileToDelete) {
+  async function confirmDelete() {
+    if (!fileToDelete) return;
+    setIsDeleting(true);
+    try {
+      await deleteFile(fileToDelete.id);
+      setFiles((current) => current.filter((f) => f.id !== fileToDelete.id));
+      toast.success("File deleted", { description: `${fileToDelete.originalName} was removed.` });
+      setFileToDelete(null);
+    } catch (error) {
+      const message = error instanceof ApiError ? error.message : "Could not delete file.";
+      toast.error("Delete failed", { description: message });
+    } finally {
+      setIsDeleting(false);
+    }
+  }
+
+  function openDownloadDialog(file: VaultFileRecord) {
+    setFileToDownload(file);
+    setVaultPassword("");
+    setDownloadError(null);
+  }
+
+  async function handleDownloadDecrypt() {
+    if (!fileToDownload) return;
+    if (!vaultPassword) {
+      setDownloadError("Vault password is required.");
       return;
     }
 
-    showDeleteInfo(fileToDelete);
-    setFileToDelete(null);
+    setIsDownloading(true);
+    setDownloadError(null);
+
+    try {
+      // 1) Retrieve encrypted bytes.
+      const blob = await downloadEncryptedFileBlob(fileToDownload.id);
+      const ciphertext = new Uint8Array(await blob.arrayBuffer());
+
+      // 2) Decrypt locally using stored metadata + vault password.
+      const decrypted = await decryptDownloadedFile({
+        ciphertext,
+        metadata: {
+          iv: fileToDownload.iv,
+          salt: fileToDownload.salt,
+          wrappedDek: fileToDownload.wrappedDek,
+          wrapIv: fileToDownload.wrapIv,
+          kdfAlgorithm: fileToDownload.kdfAlgorithm,
+          kdfMemoryCost: fileToDownload.kdfMemoryCost,
+          kdfTimeCost: fileToDownload.kdfTimeCost,
+          kdfParallelism: fileToDownload.kdfParallelism,
+          kdfHashLength: fileToDownload.kdfHashLength,
+          encryptionAlgorithm: fileToDownload.encryptionAlgorithm,
+          originalName: fileToDownload.originalName,
+          mimeType: fileToDownload.mimeType,
+        },
+        vaultPassword,
+      });
+
+      // 3) Trigger real browser download only after successful decryption.
+      triggerBrowserDownload(decrypted.bytes, decrypted.fileName, decrypted.mimeType);
+      toast.success("File decrypted and downloaded", {
+        description: decrypted.fileName,
+      });
+      setFileToDownload(null);
+      setVaultPassword("");
+    } catch (error) {
+      const message =
+        error instanceof ApiError
+          ? error.message
+          : error instanceof Error
+            ? error.message
+            : "Could not download file.";
+      setDownloadError(message);
+    } finally {
+      setIsDownloading(false);
+    }
+  }
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center rounded-xl border bg-card px-6 py-16 text-muted-foreground">
+        <Loader2 className="mr-2 size-5 animate-spin" />
+        <span>Loading files...</span>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-6">
+        <div className="flex items-start gap-2 text-destructive">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+          <div>
+            <p className="font-medium">Could not load files</p>
+            <p className="mt-1 text-sm">{loadError}</p>
+          </div>
+        </div>
+        <Button variant="outline" className="mt-4" onClick={() => void loadFiles()}>
+          Try again
+        </Button>
+      </div>
+    );
   }
 
   return (
@@ -155,68 +345,78 @@ export function FileBrowser({ files }: { files: VaultFile[] }) {
           <span className="mb-4 flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
             <SearchX className="size-6" />
           </span>
-          <h2 className="font-medium">No files found</h2>
+          <h2 className="font-medium">
+            {files.length === 0 ? "No files yet" : "No files found"}
+          </h2>
           <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-            Try a different search term or file type filter.
+            {files.length === 0
+              ? "Upload a file to encrypt and store it in your vault."
+              : "Try a different search term or file type filter."}
           </p>
-          <Button
-            variant="outline"
-            className="mt-4"
-            onClick={() => {
-              setSearchTerm("");
-              setCategory("all");
-            }}
-          >
-            Clear filters
-          </Button>
+          {files.length > 0 && (
+            <Button
+              variant="outline"
+              className="mt-4"
+              onClick={() => {
+                setSearchTerm("");
+                setCategory("all");
+              }}
+            >
+              Clear filters
+            </Button>
+          )}
         </div>
       ) : viewMode === "grid" ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {filteredFiles.map((file) => (
-            <Card key={file.id} size="sm" className="transition-shadow hover:shadow-md">
-              <CardContent className="space-y-3">
-                <div className="flex items-start justify-between gap-2">
-                  <FileTypeIcon category={file.category} />
-                  <div className="flex items-center gap-0.5">
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={`Download ${file.name}`}
-                      onClick={() => showDownloadPreview(file)}
-                    >
-                      <Download />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      className="text-muted-foreground hover:text-destructive"
-                      aria-label={`Delete ${file.name}`}
-                      onClick={() => setFileToDelete(file)}
-                    >
-                      <Trash2 />
-                    </Button>
+          {filteredFiles.map((file) => {
+            const cat = categoryFromMimeType(file.mimeType, file.originalName);
+            return (
+              <Card key={file.id} size="sm" className="transition-shadow hover:shadow-md">
+                <CardContent className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <FileTypeIcon category={cat} />
+                    <div className="flex items-center gap-0.5">
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`Download ${file.originalName}`}
+                        onClick={() => openDownloadDialog(file)}
+                      >
+                        <Download />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        className="text-muted-foreground hover:text-destructive"
+                        aria-label={`Delete ${file.originalName}`}
+                        onClick={() => setFileToDelete(file)}
+                      >
+                        <Trash2 />
+                      </Button>
+                    </div>
                   </div>
-                </div>
-                <div>
-                  <p className="truncate text-sm font-medium" title={file.name}>
-                    {file.name}
-                  </p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    {formatFileSize(file.sizeBytes)} · {file.uploadedAt}
-                  </p>
-                </div>
-                <div className="flex items-center justify-between">
-                  <Badge variant="secondary">
-                    {fileCategoryLabels[file.category]}
-                  </Badge>
-                  <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                    <span className="size-1.5 rounded-full bg-success" />
-                    Encrypted
-                  </span>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+                  <div>
+                    <p className="truncate text-sm font-medium" title={file.originalName}>
+                      {file.originalName}
+                    </p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {formatFileSize(file.sizeBytes)} · {formatDate(file.createdAt)}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-muted-foreground">
+                      {file.mimeType || "application/octet-stream"}
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge variant="secondary">{fileCategoryLabels[cat]}</Badge>
+                    <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                      <span className="size-1.5 rounded-full bg-success" />
+                      {file.encryptionAlgorithm}
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       ) : (
         <div className="overflow-hidden rounded-xl border bg-card">
@@ -227,83 +427,163 @@ export function FileBrowser({ files }: { files: VaultFile[] }) {
                 <TableHead>Type</TableHead>
                 <TableHead>Size</TableHead>
                 <TableHead>Uploaded</TableHead>
+                <TableHead>Encryption</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredFiles.map((file) => (
-                <TableRow key={file.id}>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <FileTypeIcon category={file.category} className="size-8" />
-                      <span className="max-w-[260px] truncate font-medium" title={file.name}>
-                        {file.name}
-                      </span>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="secondary">
-                      {fileCategoryLabels[file.category]}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {formatFileSize(file.sizeBytes)}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {file.uploadedAt}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center justify-end gap-1">
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label={`Download ${file.name}`}
-                        onClick={() => showDownloadPreview(file)}
-                      >
-                        <Download />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        className="text-muted-foreground hover:text-destructive"
-                        aria-label={`Delete ${file.name}`}
-                        onClick={() => setFileToDelete(file)}
-                      >
-                        <Trash2 />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
+              {filteredFiles.map((file) => {
+                const cat = categoryFromMimeType(file.mimeType, file.originalName);
+                return (
+                  <TableRow key={file.id}>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <FileTypeIcon category={cat} className="size-8" />
+                        <div className="min-w-0">
+                          <p className="max-w-[260px] truncate font-medium" title={file.originalName}>
+                            {file.originalName}
+                          </p>
+                          <p className="text-[11px] text-muted-foreground">{file.mimeType || "application/octet-stream"}</p>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="secondary">{fileCategoryLabels[cat]}</Badge>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {formatFileSize(file.sizeBytes)}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {formatDate(file.createdAt)}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {file.encryptionAlgorithm}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center justify-end gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={`Download ${file.originalName}`}
+                          onClick={() => openDownloadDialog(file)}
+                        >
+                          <Download />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          className="text-muted-foreground hover:text-destructive"
+                          aria-label={`Delete ${file.originalName}`}
+                          onClick={() => setFileToDelete(file)}
+                        >
+                          <Trash2 />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </div>
       )}
 
+      {/* Delete confirmation */}
       <AlertDialog
         open={fileToDelete !== null}
         onOpenChange={(open) => {
-          if (!open) {
-            setFileToDelete(null);
-          }
+          if (!open && !isDeleting) setFileToDelete(null);
         }}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this file?</AlertDialogTitle>
             <AlertDialogDescription>
-              {fileToDelete?.name} will be permanently removed from your vault.
-              This is a UI preview, so nothing is deleted yet.
+              {fileToDelete?.originalName} will be permanently removed from your vault.
+              This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction variant="destructive" onClick={confirmDelete}>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={(e) => {
+                e.preventDefault();
+                void confirmDelete();
+              }}
+              disabled={isDeleting}
+            >
+              {isDeleting ? <Loader2 className="animate-spin" /> : null}
               Delete file
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Download + decrypt dialog */}
+      <Dialog
+        open={fileToDownload !== null}
+        onOpenChange={(open) => {
+          if (!open && !isDownloading) {
+            setFileToDownload(null);
+            setVaultPassword("");
+            setDownloadError(null);
+          }
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Decrypt and download</DialogTitle>
+            <DialogDescription>
+              Enter your vault password to decrypt{" "}
+              <span className="font-medium text-foreground">{fileToDownload?.originalName}</span>.
+              The file is decrypted locally in your browser.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-2">
+            <Label htmlFor="download-vault-password">Vault password</Label>
+            <PasswordInput
+              id="download-vault-password"
+              value={vaultPassword}
+              onChange={(e) => setVaultPassword(e.target.value)}
+              placeholder="Enter vault password"
+              autoComplete="off"
+              disabled={isDownloading}
+            />
+          </div>
+
+          {downloadError && (
+            <div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+              <p>{downloadError}</p>
+            </div>
+          )}
+
+          <div className="flex items-start gap-2 rounded-lg border bg-muted/20 p-3 text-xs text-muted-foreground">
+            <Lock className="mt-0.5 size-4 shrink-0" />
+            <p>If the password is wrong or the data was tampered with, decryption will fail.</p>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setFileToDownload(null);
+                setVaultPassword("");
+                setDownloadError(null);
+              }}
+              disabled={isDownloading}
+            >
+              Cancel
+            </Button>
+            <Button onClick={() => void handleDownloadDecrypt()} disabled={isDownloading || !vaultPassword}>
+              {isDownloading ? <Loader2 className="animate-spin" /> : <Download />}
+              {isDownloading ? "Decrypting..." : "Decrypt & download"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
