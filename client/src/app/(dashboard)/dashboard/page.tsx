@@ -10,7 +10,6 @@ import {
   Upload,
 } from "lucide-react";
 import { ActivityIcon } from "@/components/activity-icon";
-import { FileTypeIcon } from "@/components/file-type-icon";
 import { PageHeader } from "@/components/page-header";
 import { StatCard } from "@/components/stat-card";
 import { Badge } from "@/components/ui/badge";
@@ -28,7 +27,6 @@ import { Progress } from "@/components/ui/progress";
 import { formatFileSize, getStoragePercentage } from "@/lib/format";
 import {
   sampleActivity,
-  sampleFiles,
   sampleUser,
   storageUsage,
 } from "@/lib/sample-data";
@@ -42,7 +40,6 @@ export default function DashboardPage() {
     storageUsage.usedBytes,
     storageUsage.totalBytes
   );
-  const recentFiles = sampleFiles.slice(0, 5);
   const recentActivity = sampleActivity.slice(0, 4);
 
   return (
@@ -62,9 +59,9 @@ export default function DashboardPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          title="Total files"
-          value={String(sampleFiles.length)}
-          hint="3 added this week"
+          title="My files"
+          value="View"
+          hint="Open your encrypted vault files"
           icon={FolderLock}
         />
         <StatCard
@@ -106,35 +103,20 @@ export default function DashboardPage() {
               </Button>
             </CardAction>
           </CardHeader>
-          <CardContent className="px-0">
-            <ul className="divide-y">
-              {recentFiles.map((file) => (
-                <li
-                  key={file.id}
-                  className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40 sm:px-6"
-                >
-                  <FileTypeIcon category={file.category} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{file.name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {formatFileSize(file.sizeBytes)} · {file.uploadedAt}
-                    </p>
-                  </div>
-                  <Badge variant="secondary" className="hidden sm:inline-flex">
-                    Encrypted
-                  </Badge>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-          <CardFooter className="justify-center border-t py-3">
-            <Button variant="link" size="sm" asChild>
-              <Link href="/files">
-                Manage all files
-                <ArrowRight />
-              </Link>
+          <CardContent className="flex flex-col items-center justify-center gap-3 py-12 text-center">
+            <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <FolderLock className="size-6" />
+            </span>
+            <div>
+              <p className="font-medium">Open your file vault</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                View, download, decrypt, or delete your stored encrypted files.
+              </p>
+            </div>
+            <Button asChild className="mt-2">
+              <Link href="/files">Go to My Files</Link>
             </Button>
-          </CardFooter>
+          </CardContent>
         </Card>
 
         <div className="space-y-6">

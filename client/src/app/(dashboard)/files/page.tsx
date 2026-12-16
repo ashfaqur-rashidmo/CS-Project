@@ -4,7 +4,6 @@ import { Upload } from "lucide-react";
 import { FileBrowser } from "@/components/files/file-browser";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
-import { sampleFiles } from "@/lib/sample-data";
 
 export const metadata: Metadata = {
   title: "My Files",
@@ -25,7 +24,7 @@ export default function FilesPage() {
           </Button>
         }
       />
-      <FileBrowser files={sampleFiles} />
+      <FileBrowser />
     </div>
   );
 }

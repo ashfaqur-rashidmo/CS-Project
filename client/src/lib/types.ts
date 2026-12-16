@@ -10,6 +10,27 @@ export type FileCategory =
   | "code"
   | "other";
 
+// Real file metadata returned by the backend.
+export type VaultFileRecord = {
+  id: string;
+  originalName: string;
+  mimeType: string;
+  sizeBytes: number;
+  encryptedSizeBytes: number;
+  iv: string;
+  salt: string;
+  wrappedDek: string;
+  wrapIv: string;
+  kdfAlgorithm: string;
+  kdfMemoryCost: number;
+  kdfTimeCost: number;
+  kdfParallelism: number;
+  kdfHashLength: number;
+  encryptionAlgorithm: string;
+  createdAt: string;
+};
+
+// Legacy/sample shape (used by old mock UI pieces).
 export type VaultFile = {
   id: string;
   name: string;

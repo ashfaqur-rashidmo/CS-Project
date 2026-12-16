@@ -7,7 +7,6 @@ import type {
   ActivityItem,
   SampleUser,
   SecurityAlgorithm,
-  VaultFile,
 } from "./types";
 
 export const sampleUser: SampleUser = {
@@ -22,105 +21,6 @@ export const storageUsage = {
   usedBytes: 1_976_000_000,
   totalBytes: 5_368_709_120,
 };
-
-export const sampleFiles: VaultFile[] = [
-  {
-    id: "file-01",
-    name: "Q4 Financial Report.pdf",
-    category: "document",
-    sizeBytes: 2_516_582,
-    uploadedAt: "Dec 12, 2026",
-    encrypted: true,
-  },
-  {
-    id: "file-02",
-    name: "Passport Scan.png",
-    category: "image",
-    sizeBytes: 1_258_291,
-    uploadedAt: "Dec 11, 2026",
-    encrypted: true,
-  },
-  {
-    id: "file-03",
-    name: "Project Source.zip",
-    category: "archive",
-    sizeBytes: 19_503_513,
-    uploadedAt: "Dec 10, 2026",
-    encrypted: true,
-  },
-  {
-    id: "file-04",
-    name: "Research Notes.docx",
-    category: "document",
-    sizeBytes: 350_208,
-    uploadedAt: "Dec 9, 2026",
-    encrypted: true,
-  },
-  {
-    id: "file-05",
-    name: "Family Photo.jpg",
-    category: "image",
-    sizeBytes: 5_033_164,
-    uploadedAt: "Dec 8, 2026",
-    encrypted: true,
-  },
-  {
-    id: "file-06",
-    name: "Tax Return 2025.pdf",
-    category: "document",
-    sizeBytes: 872_415,
-    uploadedAt: "Dec 6, 2026",
-    encrypted: true,
-  },
-  {
-    id: "file-07",
-    name: "Database Backup.sql",
-    category: "code",
-    sizeBytes: 12_582_912,
-    uploadedAt: "Dec 5, 2026",
-    encrypted: true,
-  },
-  {
-    id: "file-08",
-    name: "Course Presentation.pptx",
-    category: "document",
-    sizeBytes: 4_194_304,
-    uploadedAt: "Dec 3, 2026",
-    encrypted: true,
-  },
-  {
-    id: "file-09",
-    name: "Voice Memo.mp3",
-    category: "audio",
-    sizeBytes: 3_355_443,
-    uploadedAt: "Nov 30, 2026",
-    encrypted: true,
-  },
-  {
-    id: "file-10",
-    name: "Product Demo.mp4",
-    category: "video",
-    sizeBytes: 41_943_040,
-    uploadedAt: "Nov 28, 2026",
-    encrypted: true,
-  },
-  {
-    id: "file-11",
-    name: "Recovery Codes.txt",
-    category: "document",
-    sizeBytes: 4_096,
-    uploadedAt: "Nov 25, 2026",
-    encrypted: true,
-  },
-  {
-    id: "file-12",
-    name: "Design Assets.zip",
-    category: "archive",
-    sizeBytes: 8_388_608,
-    uploadedAt: "Nov 22, 2026",
-    encrypted: true,
-  },
-];
 
 export const sampleActivity: ActivityItem[] = [
   {

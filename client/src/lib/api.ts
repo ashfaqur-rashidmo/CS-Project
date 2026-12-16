@@ -17,9 +17,28 @@ export class ApiError extends Error {
 
 type ErrorBody = { error?: string };
 
-// Small fetch wrapper used by every auth call:
+function buildHeaders(options: RequestInit): Headers {
+  const headers = new Headers(options.headers);
+
+  // Let the browser set multipart boundaries for FormData.
+  const isFormData =
+    typeof FormData !== "undefined" && options.body instanceof FormData;
+
+  if (!isFormData && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  return headers;
+}
+
+async function parseError(response: Response): Promise<never> {
+  const data = (await response.json().catch(() => ({}))) as ErrorBody;
+  throw new ApiError(data.error ?? "Something went wrong.", response.status);
+}
+
+// Small fetch wrapper used by API calls:
 // - always sends the HttpOnly session cookie (credentials: "include")
-// - always parses JSON
+// - parses JSON responses
 // - turns error responses into a thrown ApiError
 export async function apiRequest<T>(
   path: string,
@@ -28,17 +47,31 @@ export async function apiRequest<T>(
   const response = await fetch(`${API_URL}${path}`, {
     ...options,
     credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      ...options.headers,
-    },
+    headers: buildHeaders(options),
   });
 
-  const data = (await response.json().catch(() => ({}))) as ErrorBody;
-
   if (!response.ok) {
-    throw new ApiError(data.error ?? "Something went wrong.", response.status);
+    await parseError(response);
   }
 
-  return data as T;
+  const data = (await response.json().catch(() => ({}))) as T;
+  return data;
+}
+
+// For binary responses (e.g. encrypted file download).
+export async function apiRequestBlob(
+  path: string,
+  options: RequestInit = {}
+): Promise<Blob> {
+  const response = await fetch(`${API_URL}${path}`, {
+    ...options,
+    credentials: "include",
+    headers: new Headers(options.headers),
+  });
+
+  if (!response.ok) {
+    await parseError(response);
+  }
+
+  return response.blob();
 }
