@@ -9,7 +9,7 @@ import { validateOrigin } from "./middleware/validateOrigin.js";
 const PORT = Number(process.env.PORT) || 8000;
 const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:3000";
 
-async function startServer() {
+async function MongoDbConnect() {
   // 1. Connect to MongoDB before serving any request.
   try {
     await mongoose.connect(process.env.MONGODB_URI);
@@ -53,4 +53,4 @@ async function startServer() {
   });
 }
 
-startServer();
+MongoDbConnect();
