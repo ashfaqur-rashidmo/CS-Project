@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-label="Secure digital vault with encrypted files and sharing connections">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F8FAFC"/>
+      <stop offset="0.55" stop-color="#EEF2FF"/>
+      <stop offset="1" stop-color="#E0E7FF"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F8FAFC"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6366F1"/>
+      <stop offset="1" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#CBD5E1" stroke-opacity="0.35" stroke-width="1"/>
+    </pattern>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#4338CA" flood-opacity="0.16"/>
+    </filter>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#475569" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <rect width="640" height="480" rx="24" fill="url(#bg)"/>
+  <rect width="640" height="480" rx="24" fill="url(#grid)"/>
+  <circle cx="535" cy="62" r="118" fill="#818CF8" opacity="0.16"/>
+  <circle cx="78" cy="430" r="108" fill="#A78BFA" opacity="0.14"/>
+
+  <g stroke="#818CF8" stroke-opacity="0.5" stroke-width="2" stroke-dasharray="6 8" fill="none">
+    <path d="M320 236 L118 150"/>
+    <path d="M320 236 L522 150"/>
+    <path d="M320 236 L118 360"/>
+    <path d="M320 236 L522 360"/>
+    <path d="M320 236 L320 418"/>
+  </g>
+  <g fill="#6366F1">
+    <circle cx="118" cy="150" r="4"/><circle cx="522" cy="150" r="4"/>
+    <circle cx="118" cy="360" r="4"/><circle cx="522" cy="360" r="4"/>
+    <circle cx="320" cy="418" r="4"/>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="170" y="116" width="300" height="248" rx="22" fill="url(#panel)" stroke="#CBD5E1" stroke-width="2"/>
+    <path d="M170 158 Q170 116 212 116 H428 Q470 116 470 158 V162 H170 Z" fill="#F1F5F9"/>
+    <circle cx="194" cy="139" r="5" fill="#F87171"/>
+    <circle cx="212" cy="139" r="5" fill="#FBBF24"/>
+    <circle cx="230" cy="139" r="5" fill="#34D399"/>
+    <text x="254" y="143" fill="#64748B" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="1.6">SECURE FILE VAULT</text>
+
+    <g font-family="Inter, ui-sans-serif, system-ui, sans-serif">
+      <rect x="190" y="180" width="260" height="44" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <rect x="202" y="192" width="20" height="20" rx="5" fill="#EEF2FF"/>
+      <text x="212" y="206" text-anchor="middle" fill="#6366F1" font-size="7" font-weight="700">PDF</text>
+      <text x="234" y="200" fill="#334155" font-size="12" font-weight="600">Report.pdf</text>
+      <text x="234" y="214" fill="#94A3B8" font-size="10">AES-256-GCM</text>
+      <rect x="408" y="190" width="30" height="18" rx="9" fill="#ECFDF5"/>
+      <path d="M417 190v-3a4 4 0 0 1 8 0v3" fill="none" stroke="#059669" stroke-width="2"/>
+      <rect x="415" y="190" width="12" height="9" rx="2" fill="#10B981"/>
+
+      <rect x="190" y="234" width="260" height="44" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <rect x="202" y="246" width="20" height="20" rx="5" fill="#F5F3FF"/>
+      <text x="212" y="260" text-anchor="middle" fill="#7C3AED" font-size="7" font-weight="700">DOC</text>
+      <text x="234" y="254" fill="#334155" font-size="12" font-weight="600">Contract.docx</text>
+      <text x="234" y="268" fill="#94A3B8" font-size="10">RSA-OAEP key</text>
+      <rect x="408" y="244" width="30" height="18" rx="9" fill="#ECFDF5"/>
+      <path d="M417 244v-3a4 4 0 0 1 8 0v3" fill="none" stroke="#059669" stroke-width="2"/>
+      <rect x="415" y="244" width="12" height="9" rx="2" fill="#10B981"/>
+
+      <rect x="190" y="288" width="260" height="44" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <rect x="202" y="300" width="20" height="20" rx="5" fill="#ECFEFF"/>
+      <text x="212" y="314" text-anchor="middle" fill="#0891B2" font-size="7" font-weight="700">IMG</text>
+      <text x="234" y="308" fill="#334155" font-size="12" font-weight="600">Photo.png</text>
+      <text x="234" y="322" fill="#94A3B8" font-size="10">SHA3-256 signed</text>
+      <rect x="408" y="298" width="30" height="18" rx="9" fill="#ECFDF5"/>
+      <path d="M417 298v-3a4 4 0 0 1 8 0v3" fill="none" stroke="#059669" stroke-width="2"/>
+      <rect x="415" y="298" width="12" height="9" rx="2" fill="#10B981"/>
+    </g>
+  </g>
+
+  <g filter="url(#soft)">
+    <path d="M320 88 L369 106 V154 C369 190 347 212 320 222 C293 212 271 190 271 154 V106 Z" fill="url(#shield)" stroke="#C7D2FE" stroke-width="3"/>
+    <path d="M320 120v-8a10 10 0 0 1 20 0v8" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+    <rect x="310" y="120" width="20" height="17" rx="4" fill="#FFFFFF"/>
+    <circle cx="320" cy="128" r="2.5" fill="#6366F1"/>
+    <path d="M320 131v4" stroke="#6366F1" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <g filter="url(#soft)" font-family="Inter, ui-sans-serif, system-ui, sans-serif">
+    <g transform="translate(78 122)">
+      <rect width="82" height="56" rx="14" fill="#FFFFFF" stroke="#C7D2FE"/>
+      <rect x="12" y="12" width="16" height="16" rx="4" fill="#EEF2FF"/>
+      <text x="20" y="24" text-anchor="middle" fill="#6366F1" font-size="7" font-weight="700">PDF</text>
+      <text x="36" y="20" fill="#334155" font-size="10" font-weight="600">Encrypted</text>
+      <text x="36" y="34" fill="#94A3B8" font-size="9">at rest</text>
+      <path d="M16 38h50" stroke="#E2E8F0" stroke-width="2"/>
+    </g>
+    <g transform="translate(480 122)">
+      <rect width="82" height="56" rx="14" fill="#FFFFFF" stroke="#DDD6FE"/>
+      <circle cx="24" cy="28" r="10" fill="#F5F3FF"/>
+      <path d="M20 28l3 3 6-7" fill="none" stroke="#7C3AED" stroke-width="2.5" stroke-linecap="round"/>
+      <text x="42" y="25" fill="#334155" font-size="10" font-weight="600">Verified</text>
+      <text x="42" y="38" fill="#94A3B8" font-size="9">signature</text>
+    </g>
+    <g transform="translate(78 332)">
+      <rect width="82" height="56" rx="14" fill="#FFFFFF" stroke="#C7D2FE"/>
+      <rect x="12" y="14" width="18" height="13" rx="3" fill="#EEF2FF" stroke="#A5B4FC"/>
+      <path d="M12 24l5-5 4 4 3-3 4 4" fill="none" stroke="#6366F1" stroke-width="1.5"/>
+      <text x="38" y="20" fill="#334155" font-size="10" font-weight="600">Private</text>
+      <text x="38" y="34" fill="#94A3B8" font-size="9">sharing</text>
+    </g>
+    <g transform="translate(480 332)">
+      <rect width="82" height="56" rx="14" fill="#FFFFFF" stroke="#DDD6FE"/>
+      <rect x="12" y="14" width="24" height="14" rx="3" fill="#F5F3FF" stroke="#C4B5FD"/>
+      <path d="M17 28v6h14v-6" fill="none" stroke="#7C3AED" stroke-width="2"/>
+      <rect x="48" y="16" width="20" height="12" rx="3" fill="#F5F3FF" stroke="#C4B5FD"/>
+      <path d="M44 22h4m-2-3l3 3-3 3" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round"/>
+      <text x="12" y="44" fill="#64748B" font-size="9">Secure transfer</text>
+    </g>
+  </g>
+</svg>

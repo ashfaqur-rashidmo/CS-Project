@@ -1,23 +1,15 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, FileSignature, Fingerprint, KeyRound, Lock, Sparkles, } from "lucide-react";
+import { ArrowRight, CheckCircle2, FileSignature, Fingerprint, KeyRound, Sparkles, } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
-import { FileTypeIcon } from "@/components/file-type-icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 const trustPoints = [
     "Client-side encryption",
     "Private keys stay local",
     "Tamper-evident files",
-];
-const fileProtections = [
-    { label: "AES-256-GCM file encryption", icon: Lock },
-    { label: "RSA-OAEP key wrapped", icon: KeyRound },
-    { label: "SHA3-256 digest verified", icon: Fingerprint },
-    { label: "RSA-PSS signature valid", icon: FileSignature },
 ];
 /** Top section of the landing page. */
 export function Hero() {
@@ -76,51 +68,25 @@ export function Hero() {
         <div className="relative mx-auto w-full max-w-md">
           <div className="absolute -inset-4 rounded-3xl bg-gradient-to-br from-primary/20 via-violet-500/10 to-transparent blur-2xl"/>
 
-          <Card className="relative shadow-xl">
-            <CardHeader className="border-b">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-3">
-                  <FileTypeIcon category="document"/>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">
-                      Q4 Financial Report.pdf
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      2.4 MB · Dec 12, 2026
-                    </p>
-                  </div>
-                </div>
-                <div className="flex shrink-0 flex-col items-end gap-1">
-                  <Badge variant="secondary">
-                    <Lock className="size-3"/>
-                    Encrypted
-                  </Badge>
-                  {/* This card illustrates the product; it is not real user data. */}
-                  <Badge variant="outline" className="text-[10px]">
-                    Example
-                  </Badge>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {fileProtections.map((protection) => (<div key={protection.label} className="flex items-center gap-2 text-sm">
-                  <protection.icon className="size-4 text-success"/>
-                  <span className="text-muted-foreground">
-                    {protection.label}
-                  </span>
-                  <CheckCircle2 className="ml-auto size-4 text-success"/>
-                </div>))}
-
-              <Separator />
-
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-muted-foreground">
-                  Private key location
-                </span>
-                <span className="font-medium text-success">This browser</span>
-              </div>
-            </CardContent>
-          </Card>
+          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border bg-background/50 shadow-xl">
+            <Image
+              src="/secure-vault-hero-light.svg"
+              alt="Secure digital vault with encrypted files and shielded sharing connections"
+              fill
+              unoptimized
+              sizes="(max-width: 768px) 100vw, 28rem"
+              className="object-cover dark:hidden"
+            />
+            <Image
+              src="/secure-vault-hero-dark.svg"
+              alt=""
+              aria-hidden="true"
+              fill
+              unoptimized
+              sizes="(max-width: 768px) 100vw, 28rem"
+              className="hidden object-cover dark:block"
+            />
+          </div>
 
           <div className="absolute -top-4 -left-4 hidden items-center gap-1.5 rounded-full border bg-background px-3 py-1.5 text-xs font-medium shadow-sm sm:flex">
             <Fingerprint className="size-3.5 text-sky-500"/>
