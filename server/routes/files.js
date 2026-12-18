@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import { Readable } from "node:stream";
 import VaultFile from "../models/VaultFile.js";
 import { requireAuth } from "../middleware/requireAuth.js";
+import { getBucket } from "../storage.js";
 
 const router = express.Router();
 
@@ -16,14 +17,6 @@ const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: MAX_FILE_SIZE_BYTES, files: 1, fields: 20 },
 });
-
-function getBucket() {
-  const db = mongoose.connection.db;
-  if (!db) {
-    throw new Error("Database connection is not ready.");
-  }
-  return new mongoose.mongo.GridFSBucket(db, { bucketName: "vaultFiles" });
-}
 
 function toSafeFile(file) {
   return {

@@ -4,12 +4,10 @@
   "type": "module",
   "private": true,
   "description": "Express API for the Secure Personal File Vault",
-  "main": "dist/index.js",
+  "main": "index.js",
   "scripts": {
     "dev": "node --watch index.js",
-    "build": "tsc",
-    "start": "node dist/index.js",
-    "typecheck": "tsc --noEmit"
+    "start": "node index.js"
   },
   "keywords": [],
   "author": "",
@@ -23,12 +21,5 @@
     "mongodb": "^7.10.0",
     "mongoose": "^9.13.4",
     "multer": "^2.1.0"
-  },
-  "devDependencies": {
-    "@types/cors": "^2.8.19",
-    "@types/express": "^5.0.6",
-    "@types/node": "^26.6.12",
-    "tsx": "^4.23.16",
-    "typescript": "^7.0.2"
   }
 }

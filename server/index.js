@@ -4,7 +4,10 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import mongoose from "mongoose";
 import authRouter from "./routes/auth.js";
+import dhRouter from "./routes/dh.js";
 import filesRouter from "./routes/files.js";
+import publicSharesRouter from "./routes/public-shares.js";
+import sharesRouter from "./routes/shares.js";
 import { validateOrigin } from "./middleware/validateOrigin.js";
 
 const PORT = Number(process.env.PORT) || 8000;
@@ -36,7 +39,10 @@ async function MongoDbConnect() {
     res.send("Secure File System!");
   });
   app.use("/api/auth", authRouter);
+  app.use("/api/dh", dhRouter);
   app.use("/api/files", filesRouter);
+  app.use("/api/shares", sharesRouter);
+  app.use("/api/share", publicSharesRouter);
 
   // 4. Unknown routes.
   app.use((req, res) => {
