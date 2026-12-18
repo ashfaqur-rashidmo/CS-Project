@@ -18,8 +18,8 @@ export function FinalCta() {
             Ready to lock down your files?
           </h2>
           <p className="mt-3 text-sm text-white/75 sm:text-base">
-            Create an account, generate your keys in the browser, and upload
-            your first encrypted file.
+            Create an account, encrypt a file in your browser, and share it with an
+            expiring link.
           </p>
 
           <div className="mt-7 flex flex-wrap justify-center gap-3">
@@ -42,7 +42,7 @@ export function FinalCta() {
           </div>
 
           <p className="mt-6 text-xs text-white/60">
-            UI preview for a Computer Security course project.
+            A Computer Security course project in applied cryptography.
           </p>
         </div>
       </div>

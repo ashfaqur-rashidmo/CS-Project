@@ -3,9 +3,9 @@ import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 const highlights = [
-    "Files are encrypted before they leave your browser.",
-    "Your RSA private keys never reach the server.",
-    "Every upload can be verified with a digital signature.",
+    "Files are encrypted in your browser with AES-256-GCM.",
+    "Passwords are protected with Argon2id hashing.",
+    "Share links expire, and you can revoke access anytime.",
 ];
 /** Split-screen wrapper shared by the login and register pages. */
 export default function AuthLayout({ children, }) {
@@ -24,8 +24,8 @@ export default function AuthLayout({ children, }) {
             Your private files deserve private storage.
           </h2>
           <p className="text-sm leading-relaxed text-white/70">
-            SecureVault keeps encryption, key ownership, and digital signatures
-            on your side of the connection.
+            SecureVault encrypts files in your browser and stores only ciphertext
+            on the server.
           </p>
           <ul className="space-y-3">
             {highlights.map((highlight) => (<li key={highlight} className="flex items-start gap-2.5 text-sm text-white/80">
@@ -59,7 +59,7 @@ export default function AuthLayout({ children, }) {
         </main>
 
         <p className="px-6 py-5 text-center text-xs text-muted-foreground">
-          Protected by design · UI preview for the Computer Security course project
+          SecureVault · Computer Security Course Project
         </p>
       </div>
     </div>);

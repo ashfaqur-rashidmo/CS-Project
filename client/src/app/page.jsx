@@ -6,9 +6,9 @@ import { AlgorithmShowcase } from "@/components/HomePage/algorithm-showcase";
 import { SiteFooter } from "@/components/HomePage/Footer";
 import { SiteHeader } from "@/components/HomePage/Navbar";
 const quickStats = [
-    { value: "256-bit", label: "AES file keys" },
-    { value: "2", label: "RSA key pairs per user" },
-    { value: "6", label: "Security algorithms" },
+    { value: "AES-256-GCM", label: "Browser encryption" },
+    { value: "Argon2id", label: "Password hashing" },
+    { value: "GridFS", label: "Encrypted storage" },
     { value: "0", label: "Plaintext files stored" },
 ];
 export default function HomePage() {

@@ -1,14 +1,9 @@
 "use client";
-import { useState } from "react";
+import Link from "next/link";
 import { useTheme } from "@/components/theme-provider";
-import { Bell, Check, Lock, Monitor, Moon, Save, ShieldAlert, Sun, Trash2, } from "lucide-react";
-import { toast } from "sonner";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger, } from "@/components/ui/alert-dialog";
+import { Check, Monitor, Moon, ShieldAlert, ShieldCheck, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 const themeChoices = [
     {
@@ -33,21 +28,10 @@ const themeChoices = [
         previewClassName: "bg-[linear-gradient(135deg,#f4f4f5_0%,#f4f4f5_50%,#18181b_50%,#18181b_100%)]",
     },
 ];
-/** All settings sections. Values are local until real settings APIs exist. */
+/** Settings that are actually functional in this deployment. */
 export function SettingsForm() {
     const { theme, setTheme } = useTheme();
-    const [securityAlerts, setSecurityAlerts] = useState(true);
-    const [uploadAlerts, setUploadAlerts] = useState(true);
-    const [weeklySummary, setWeeklySummary] = useState(false);
-    const [autoLock, setAutoLock] = useState("15");
-    const [requirePassword, setRequirePassword] = useState(true);
     const activeTheme = theme;
-    function saveSettings() {
-        // Honest feedback: only the theme is really persisted (by ThemeProvider).
-        toast.info("Settings are not saved yet", {
-            description: "Only the appearance choice is stored on this device. The other preferences need a settings API.",
-        });
-    }
     return (<div className="space-y-6">
       <Card>
         <CardHeader>
@@ -82,118 +66,30 @@ export function SettingsForm() {
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <Bell className="size-4 text-primary"/>
-            <CardTitle>Notifications</CardTitle>
+            <ShieldCheck className="size-4 text-primary"/>
+            <CardTitle>Security</CardTitle>
           </div>
           <CardDescription>
-            Decide which vault events should notify you.
+            Explore the cryptographic design and browser-side demos.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <SettingSwitch id="security-alerts" label="Security alerts" description="New sign-ins, failed attempts, and suspicious activity." checked={securityAlerts} onCheckedChange={setSecurityAlerts}/>
-          <SettingSwitch id="upload-alerts" label="Upload notifications" description="Tell me when a file finishes uploading." checked={uploadAlerts} onCheckedChange={setUploadAlerts}/>
-          <SettingSwitch id="weekly-summary" label="Weekly summary" description="A short email about vault storage and activity." checked={weeklySummary} onCheckedChange={setWeeklySummary}/>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-2">
-            <Lock className="size-4 text-primary"/>
-            <CardTitle>Security preferences</CardTitle>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline" size="sm">
+              <Link href="/security">Security Center</Link>
+            </Button>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/security/rsa">RSA</Link>
+            </Button>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/security/dh">Diffie-Hellman</Link>
+            </Button>
           </div>
-          <CardDescription>
-            Control how long your vault stays unlocked.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <Label htmlFor="auto-lock">Auto-lock vault after</Label>
-              <p className="text-xs text-muted-foreground">
-                Ask for your password after this period of inactivity.
-              </p>
-            </div>
-            <Select value={autoLock} onValueChange={setAutoLock}>
-              <SelectTrigger id="auto-lock" className="w-[170px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="5">5 minutes</SelectItem>
-                <SelectItem value="15">15 minutes</SelectItem>
-                <SelectItem value="30">30 minutes</SelectItem>
-                <SelectItem value="60">1 hour</SelectItem>
-                <SelectItem value="never">Never</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <SettingSwitch id="require-password" label="Require password to download" description="Ask for your password before decrypting a file." checked={requirePassword} onCheckedChange={setRequirePassword}/>
-
           <div className="flex items-start gap-2 rounded-lg border border-dashed bg-muted/20 p-3 text-xs text-muted-foreground">
             <ShieldAlert className="mt-0.5 size-4 shrink-0 text-warning"/>
-            <p>
-              Security preferences are a UI preview. They will be enforced by
-              the authentication and session system later.
-            </p>
+            <p>Password, 2FA, and account deletion are not available in this deployment.</p>
           </div>
         </CardContent>
-        <CardFooter className="justify-end border-t">
-          <Button onClick={saveSettings}>
-            <Save />
-            Save preferences
-          </Button>
-        </CardFooter>
       </Card>
-
-      <Card className="border-destructive/30">
-        <CardHeader>
-          <CardTitle className="text-destructive">Danger zone</CardTitle>
-          <CardDescription>
-            These actions permanently affect your account and vault.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-sm font-medium">Delete account</p>
-            <p className="text-xs text-muted-foreground">
-              Remove your account, metadata, and every encrypted file.
-            </p>
-          </div>
-
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button variant="destructive">
-                <Trash2 />
-                Delete account
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Delete your account?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  This action cannot be undone. All files and keys would be
-                  removed. This is a UI preview, so nothing is deleted.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction variant="destructive" onClick={() => toast.error("Account deletion is disabled in the preview")}>
-                  Yes, delete everything
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </CardContent>
-      </Card>
-    </div>);
-}
-function SettingSwitch({ id, label, description, checked, onCheckedChange, }) {
-    return (<div className="flex items-start justify-between gap-4">
-      <div className="space-y-0.5">
-        <Label htmlFor={id}>{label}</Label>
-        <p className="text-xs text-muted-foreground">{description}</p>
-      </div>
-      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} className="mt-1 shrink-0"/>
     </div>);
 }

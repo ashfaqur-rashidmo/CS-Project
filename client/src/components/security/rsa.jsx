@@ -195,9 +195,10 @@ export function RsaDemo() {
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="outline" className="border-primary/40 text-primary">
-              Real cryptography
+              RSA-2048
             </Badge>
-            <Badge variant="secondary">Web Crypto API</Badge>
+            <Badge variant="secondary">RSA-OAEP</Badge>
+            <Badge variant="outline">SHA-256</Badge>
             <Badge variant="outline">Client-side only</Badge>
           </div>
           <CardTitle className="flex items-center gap-2">
@@ -205,9 +206,9 @@ export function RsaDemo() {
             RSA Encryption and Decryption
           </CardTitle>
           <CardDescription className="max-w-3xl">
-            Uses the browser&apos;s native RSA implementation with standard
-            OAEP padding (SHA-256). The key pair is generated freshly in this
-            browser and never leaves it.
+            Uses the browser&apos;s native RSA implementation with 2048-bit
+            keys, RSA-OAEP padding, and SHA-256. This demo encrypts short text
+            only; the key pair is generated in this browser and never leaves it.
           </CardDescription>
         </div>
 
@@ -215,8 +216,8 @@ export function RsaDemo() {
           <ShieldAlert className="mt-0.5 size-4 shrink-0 text-primary" />
           <p>
             <span className="font-medium text-foreground">Demonstration only.</span>{" "}
-            These are real RSA operations, but the vault does not use them yet:
-            file encryption currently derives its key from your vault password.
+            RSA-OAEP has a small plaintext limit and is not used to encrypt
+            files here. Large files are encrypted in the browser with AES-256-GCM.
           </p>
         </div>
       </CardHeader>
@@ -251,7 +252,7 @@ export function RsaDemo() {
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs text-muted-foreground">RSA-OAEP public key</p>
               <Badge variant="outline" className="text-[10px]">
-                encrypt / decrypt
+                public key
               </Badge>
             </div>
             <p className="mt-1 flex items-start gap-1.5 font-mono text-xs break-all">
@@ -260,8 +261,7 @@ export function RsaDemo() {
             </p>
             <p className="mt-2 text-[11px] text-muted-foreground">
               Fingerprint: SHA-256 of the public key. The private key is a
-              non-extractable CryptoKey held in memory only - never in
-              localStorage, sessionStorage, or MongoDB.
+              non-extractable CryptoKey held in memory only for this demo.
             </p>
           </div>
         </section>
@@ -313,6 +313,33 @@ export function RsaDemo() {
               {busyAction === "decrypt" ? <Loader2 className="animate-spin" /> : <UnlockKeyhole />}
               Decrypt with private key
             </Button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1.5">
+              {ciphertext ? (
+                <CheckCircle2 className="size-3.5 text-success" />
+              ) : (
+                <XCircle className="size-3.5" />
+              )}
+              {ciphertext ? "Encryption complete" : "Waiting for encryption"}
+            </span>
+            <span className="flex items-center gap-1.5">
+              {decryptedMessage ? (
+                decryptedMessage === message ? (
+                  <CheckCircle2 className="size-3.5 text-success" />
+                ) : (
+                  <XCircle className="size-3.5 text-destructive" />
+                )
+              ) : (
+                <XCircle className="size-3.5" />
+              )}
+              {decryptedMessage
+                ? decryptedMessage === message
+                  ? "Decryption verified"
+                  : "Decryption mismatch"
+                : "Waiting for decryption"}
+            </span>
           </div>
 
           <ValueBox label="Ciphertext (hex)" value={shortenHex(ciphertext ? bytesToHex(ciphertext) : "")} />

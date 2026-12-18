@@ -155,8 +155,10 @@ export function UploadForm() {
                 <p className="truncate text-sm font-medium" title={file.name}>
                   {file.name}
                 </p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  {file.type || "Unknown file type"} · {formatFileSize(file.size)}
+                <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+                  <span className="font-medium text-foreground">{formatFileSize(file.size)}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{file.type || "Unknown file type"}</span>
                 </p>
               </div>
               {!isBusy && (<Button variant="ghost" size="icon-sm" onClick={removeFile} aria-label="Remove selected file">
@@ -168,7 +170,7 @@ export function UploadForm() {
               <Label htmlFor="vault-password">Vault password</Label>
               <PasswordInput id="vault-password" value={vaultPassword} onChange={(e) => setVaultPassword(e.target.value)} placeholder="Enter vault password to encrypt" autoComplete="off" disabled={isBusy}/>
               <p className="text-[11px] text-muted-foreground">
-                This password is used to derive an encryption key in your browser. It is not stored.
+                Used to derive this file&apos;s encryption key in your browser. It is never sent to or stored by the server.
               </p>
             </div>
 
@@ -222,8 +224,7 @@ export function UploadForm() {
         <div className="flex items-start gap-2 rounded-lg border border-dashed bg-background p-3 text-xs text-muted-foreground">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success"/>
           <p>
-            <span className="font-medium text-foreground">Real encryption:</span>{" "}
-            the file is encrypted with AES-256-GCM in your browser before upload. The server stores only encrypted data.
+            Your file is encrypted in your browser before it is uploaded. The server stores encrypted file data.
           </p>
         </div>
       </CardContent>

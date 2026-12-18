@@ -1,15 +1,15 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, FileSignature, Fingerprint, KeyRound, Sparkles, } from "lucide-react";
+import { ArrowRight, CheckCircle2, Fingerprint, Hash, KeyRound, Sparkles, } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 const trustPoints = [
-    "Client-side encryption",
-    "Private keys stay local",
-    "Tamper-evident files",
+    "AES-256-GCM in the browser",
+    "Argon2id password hashing",
+    "Expiring share links",
 ];
 /** Top section of the landing page. */
 export function Hero() {
@@ -34,8 +34,8 @@ export function Hero() {
           </h1>
 
           <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            SecureVault encrypts your files in the browser, keeps private keys on
-            your device, and signs every upload so tampering cannot go unnoticed.
+            SecureVault encrypts files in the browser with AES-256-GCM, stores
+            only ciphertext, and shares files through expiring links.
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
@@ -90,15 +90,15 @@ export function Hero() {
 
           <div className="absolute -top-4 -left-4 hidden items-center gap-1.5 rounded-full border bg-background px-3 py-1.5 text-xs font-medium shadow-sm sm:flex">
             <Fingerprint className="size-3.5 text-sky-500"/>
-            SHA3-256
+            AES-256-GCM
           </div>
           <div className="absolute -right-4 bottom-20 hidden items-center gap-1.5 rounded-full border bg-background px-3 py-1.5 text-xs font-medium shadow-sm sm:flex">
-            <FileSignature className="size-3.5 text-amber-500"/>
-            RSA-PSS signed
+            <Hash className="size-3.5 text-amber-500"/>
+            Argon2id
           </div>
           <div className="absolute -bottom-5 left-8 hidden items-center gap-1.5 rounded-full border bg-background px-3 py-1.5 text-xs font-medium shadow-sm sm:flex">
             <KeyRound className="size-3.5 text-violet-500"/>
-            Key never leaves your device
+            File keys stay in your browser
           </div>
         </div>
       </div>

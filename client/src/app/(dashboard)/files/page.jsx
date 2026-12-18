@@ -8,7 +8,7 @@ export const metadata = {
 };
 export default function FilesPage() {
     return (<div className="space-y-6">
-      <PageHeader title="My Files" description="Search, filter, and manage the encrypted files in your vault." actions={<Button asChild>
+      <PageHeader title="My Files" description="Files are encrypted in your browser and stored as encrypted objects. Search, filter, and manage them here." actions={<Button asChild>
             <Link href="/upload">
               <Upload />
               Upload file

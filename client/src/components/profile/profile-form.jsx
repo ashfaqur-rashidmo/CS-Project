@@ -3,7 +3,7 @@ import { useAuth } from "@/components/auth/auth-provider";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-/** Shows the real account fields. Editing needs a backend API that does not exist yet. */
+/** Shows the real account fields. Changes are handled by the auth provider. */
 export function ProfileForm() {
     const { user } = useAuth();
     return (<Card>
@@ -25,7 +25,7 @@ export function ProfileForm() {
       </CardContent>
       <CardFooter className="mt-6 justify-between gap-3 border-t">
         <p className="text-xs text-muted-foreground">
-          Profile editing is not connected to the backend yet.
+          Account details are managed by your authentication provider.
         </p>
       </CardFooter>
     </Card>);

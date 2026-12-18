@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   Clock,
+  Copy,
   Loader2,
   Mail,
   RefreshCw,
@@ -58,10 +59,10 @@ import { getFileMetadata } from "@/lib/files-api";
 import { listShares, resendShareEmail, revokeShare } from "@/lib/shares-api";
 
 const EMAIL_LABELS = {
-  sent: "Email sent",
-  failed: "Email failed",
+  sent: "Sent",
+  failed: "Failed",
   not_configured: "Email not configured",
-  pending: "Email pending",
+  pending: "Pending",
 };
 
 function formatDate(value) {
@@ -74,6 +75,7 @@ export function SharesManager() {
   const [shares, setShares] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
+  const [reloadToken, setReloadToken] = useState(0);
   const [shareToRevoke, setShareToRevoke] = useState(null);
   const [isRevoking, setIsRevoking] = useState(false);
   const [shareToRetry, setShareToRetry] = useState(null);
@@ -85,6 +87,8 @@ export function SharesManager() {
     let cancelled = false;
 
     async function load() {
+      setIsLoading(true);
+      setLoadError(null);
       try {
         const data = await listShares();
         if (!cancelled) setShares(data);
@@ -103,7 +107,7 @@ export function SharesManager() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadToken]);
 
   async function confirmRevoke() {
     if (!shareToRevoke) return;
@@ -194,6 +198,15 @@ export function SharesManager() {
           <div>
             <p className="font-medium">Could not load sharing links</p>
             <p className="mt-1 text-sm">{loadError}</p>
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-3 border-destructive/30 bg-transparent text-destructive hover:bg-destructive/10 hover:text-destructive"
+              onClick={() => setReloadToken((token) => token + 1)}
+            >
+              <RefreshCw />
+              Try again
+            </Button>
           </div>
         </div>
       </div>
@@ -269,6 +282,16 @@ export function SharesManager() {
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center justify-end gap-1">
+                            <span title="The link secret is shown only when a share is created.">
+                              <Button
+                                variant="ghost"
+                                size="icon-sm"
+                                disabled
+                                aria-label={`Copy link for ${share.fileName}`}
+                              >
+                                <Copy />
+                              </Button>
+                            </span>
                             {canRetry && (
                               <Button
                                 variant="ghost"

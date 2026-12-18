@@ -5,7 +5,7 @@ export const metadata = {
 };
 export default function UploadPage() {
     return (<div className="space-y-6">
-      <PageHeader title="Upload File" description="Add a new file to your vault. Encryption happens in your browser."/>
+      <PageHeader title="Upload File" description="Your file is encrypted in your browser before it is uploaded. The server stores encrypted file data."/>
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <UploadForm />

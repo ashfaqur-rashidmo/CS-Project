@@ -56,12 +56,17 @@ function formatDate(value) {
         return value;
     return date.toLocaleString();
 }
+function dateValue(value) {
+    const time = new Date(value).getTime();
+    return Number.isFinite(time) ? time : 0;
+}
 export function FileBrowser() {
     const [files, setFiles] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState(null);
     const [searchTerm, setSearchTerm] = useState("");
     const [category, setCategory] = useState("all");
+    const [sortBy, setSortBy] = useState("newest");
     const [viewMode, setViewMode] = useState("grid");
     const [fileToDelete, setFileToDelete] = useState(null);
     const [isDeleting, setIsDeleting] = useState(false);
@@ -110,14 +115,28 @@ export function FileBrowser() {
     }, []);
     const filteredFiles = useMemo(() => {
         const normalizedSearch = searchTerm.trim().toLowerCase();
-        return files.filter((file) => {
+        const matching = files.filter((file) => {
             const matchesSearch = normalizedSearch === "" ||
                 file.originalName.toLowerCase().includes(normalizedSearch);
             const cat = categoryFromMimeType(file.mimeType, file.originalName);
             const matchesCategory = category === "all" || cat === category;
             return matchesSearch && matchesCategory;
         });
-    }, [files, searchTerm, category]);
+        // One sorted list feeds both the grid and the table view.
+        return matching.sort((a, b) => {
+            switch (sortBy) {
+                case "oldest":
+                    return dateValue(a.createdAt) - dateValue(b.createdAt);
+                case "name":
+                    return a.originalName.localeCompare(b.originalName);
+                case "largest":
+                    return (b.sizeBytes ?? 0) - (a.sizeBytes ?? 0);
+                case "newest":
+                default:
+                    return dateValue(b.createdAt) - dateValue(a.createdAt);
+            }
+        });
+    }, [files, searchTerm, category, sortBy]);
     async function confirmDelete() {
         if (!fileToDelete)
             return;
@@ -233,6 +252,18 @@ export function FileBrowser() {
             </SelectContent>
           </Select>
 
+          <Select value={sortBy} onValueChange={(value) => setSortBy(value)}>
+            <SelectTrigger className="w-[150px]" aria-label="Sort files">
+              <SelectValue placeholder="Sort by"/>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="newest">Newest first</SelectItem>
+              <SelectItem value="oldest">Oldest first</SelectItem>
+              <SelectItem value="name">Name A–Z</SelectItem>
+              <SelectItem value="largest">Largest first</SelectItem>
+            </SelectContent>
+          </Select>
+
           <div className="flex items-center gap-0.5 rounded-lg border p-0.5">
             <Button variant={viewMode === "grid" ? "secondary" : "ghost"} size="icon-sm" onClick={() => setViewMode("grid")} aria-label="Grid view" aria-pressed={viewMode === "grid"}>
               <Grid2X2 />
@@ -277,7 +308,7 @@ export function FileBrowser() {
                       <Button variant="ghost" size="icon-sm" aria-label={`Share ${file.originalName}`} onClick={() => setFileToShare(file)}>
                         <Share2 />
                       </Button>
-                      <Button variant="ghost" size="icon-sm" aria-label={`Download ${file.originalName}`} onClick={() => openDownloadDialog(file)}>
+                      <Button variant="ghost" size="icon-sm" aria-label={`Download & decrypt ${file.originalName}`} onClick={() => openDownloadDialog(file)}>
                         <Download />
                       </Button>
                       <Button variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-destructive" aria-label={`Delete ${file.originalName}`} onClick={() => setFileToDelete(file)}>
@@ -298,10 +329,10 @@ export function FileBrowser() {
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <Badge variant="secondary">{fileCategoryLabels[cat]}</Badge>
-                    <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                      <span className="size-1.5 rounded-full bg-success"/>
-                      {file.encryptionAlgorithm}
-                    </span>
+                    <Badge variant="outline" className="text-success">
+                      <Lock />
+                      {file.encryptionAlgorithm || "AES-256-GCM"}
+                    </Badge>
                   </div>
                 </CardContent>
               </Card>);
@@ -342,15 +373,18 @@ export function FileBrowser() {
                     <TableCell className="text-muted-foreground">
                       {formatDate(file.createdAt)}
                     </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {file.encryptionAlgorithm}
+                    <TableCell>
+                      <Badge variant="outline" className="text-success">
+                        <Lock />
+                        {file.encryptionAlgorithm || "AES-256-GCM"}
+                      </Badge>
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center justify-end gap-1">
                         <Button variant="ghost" size="icon-sm" aria-label={`Share ${file.originalName}`} onClick={() => setFileToShare(file)}>
                           <Share2 />
                         </Button>
-                        <Button variant="ghost" size="icon-sm" aria-label={`Download ${file.originalName}`} onClick={() => openDownloadDialog(file)}>
+                        <Button variant="ghost" size="icon-sm" aria-label={`Download & decrypt ${file.originalName}`} onClick={() => openDownloadDialog(file)}>
                           <Download />
                         </Button>
                         <Button variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-destructive" aria-label={`Delete ${file.originalName}`} onClick={() => setFileToDelete(file)}>
@@ -400,7 +434,7 @@ export function FileBrowser() {
         }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Decrypt and download</DialogTitle>
+            <DialogTitle>Download &amp; Decrypt</DialogTitle>
             <DialogDescription>
               Enter your vault password to decrypt{" "}
               <span className="font-medium text-foreground">{fileToDownload?.originalName}</span>.
@@ -433,7 +467,7 @@ export function FileBrowser() {
             </Button>
             <Button onClick={() => void handleDownloadDecrypt()} disabled={isDownloading || !vaultPassword}>
               {isDownloading ? <Loader2 className="animate-spin"/> : <Download />}
-              {isDownloading ? "Decrypting..." : "Decrypt & download"}
+              {isDownloading ? "Decrypting..." : "Download & Decrypt"}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -1,4 +1,4 @@
-import { CloudUpload, KeyRound, Lock, UserPlus, } from "lucide-react";
+import { CloudUpload, Link2, Lock, UserPlus, } from "lucide-react";
 import { SectionHeading } from "./section-heading";
 const steps = [
     {
@@ -7,26 +7,26 @@ const steps = [
         icon: UserPlus,
     },
     {
-        title: "Generate keys locally",
-        description: "Your browser creates an RSA-OAEP key pair for encryption and an RSA-PSS pair for signing.",
-        icon: KeyRound,
-    },
-    {
-        title: "Encrypt and sign",
-        description: "AES-256-GCM protects the file, RSA-OAEP wraps its key, and RSA-PSS signs the digest.",
+        title: "Encrypt in your browser",
+        description: "AES-256-GCM encrypts the file with a fresh key before it leaves your device.",
         icon: Lock,
     },
     {
-        title: "Store only ciphertext",
-        description: "The server saves encrypted bytes and metadata. Ownership checks protect every operation.",
+        title: "Upload ciphertext",
+        description: "The server stores only encrypted file data and wrapped keys, never the plaintext file.",
         icon: CloudUpload,
+    },
+    {
+        title: "Share and revoke access",
+        description: "Send an expiring link to a recipient by email, and revoke the share when you no longer need it.",
+        icon: Link2,
     },
 ];
 /** Four-step explanation of how the vault works. */
 export function HowItWorks() {
     return (<section id="how-it-works" className="scroll-mt-20 border-y bg-muted/30">
       <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <SectionHeading eyebrow="How it works" title="From your file to an encrypted vault in four steps." description="Each step has one job. No plaintext file, private key, or unwrapped AES key is ever sent to the backend."/>
+        <SectionHeading eyebrow="How it works" title="From your file to an encrypted vault in four steps." description="Plaintext files and unwrapped file keys stay in the browser; the server stores only encrypted data."/>
 
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((step, index) => (<div key={step.title} className="relative rounded-xl border bg-background p-5">

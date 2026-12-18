@@ -6,10 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { securityAlgorithms } from "@/lib/security-algorithms";
 import { SectionHeading } from "./section-heading";
-/** Landing page overview of the six planned algorithms. */
+/** Landing page overview of the algorithms used and demonstrated by the vault. */
 export function AlgorithmShowcase() {
     return (<section id="security" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-20 sm:px-6 lg:px-8">
-      <SectionHeading eyebrow="Security architecture" title="Six algorithms. Six clear jobs." description="Password hashing, encryption, key protection, integrity, identity, and key exchange are handled separately and deliberately."/>
+      <SectionHeading eyebrow="Security architecture" title="Four algorithms. Four clear jobs." description="Password hashing, file encryption, public-key encryption, and key exchange are shown separately and deliberately."/>
 
       <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {securityAlgorithms.map((algorithm) => (<Card key={algorithm.id} size="sm">

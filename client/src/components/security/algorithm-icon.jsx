@@ -1,4 +1,4 @@
-import { ArrowLeftRight, FileSignature, Hash, KeyRound, KeySquare, Lock, } from "lucide-react";
+import { ArrowLeftRight, KeyRound, KeySquare, Lock, } from "lucide-react";
 import { cn } from "@/lib/utils";
 const algorithmStyles = {
     "password-hashing": {
@@ -15,16 +15,6 @@ const algorithmStyles = {
         icon: KeySquare,
         iconClassName: "text-violet-600 dark:text-violet-300",
         backgroundClassName: "bg-violet-500/10",
-    },
-    "file-digest": {
-        icon: Hash,
-        iconClassName: "text-sky-600 dark:text-sky-300",
-        backgroundClassName: "bg-sky-500/10",
-    },
-    "digital-signature": {
-        icon: FileSignature,
-        iconClassName: "text-amber-600 dark:text-amber-300",
-        backgroundClassName: "bg-amber-500/10",
     },
     "key-exchange": {
         icon: ArrowLeftRight,

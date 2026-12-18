@@ -53,9 +53,7 @@ export function SiteFooter() {
 
         <div className="mt-10 border-t pt-6 text-xs text-muted-foreground">
           <p>
-            © 2026 SecureVault · Computer Security Course Project. This is a UI
-            preview; the backend and cryptographic features are implemented in
-            later phases.
+            © 2026 SecureVault · Computer Security Course Project.
           </p>
         </div>
       </div>
