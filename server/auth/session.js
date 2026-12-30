@@ -27,14 +27,19 @@ export async function createSession(userId) {
 }
 
 // Cookie attributes shared by register, login, and logout.
+// When the frontend and backend are on different domains (e.g. Vercel),
+// the cookie must use sameSite: "none" so the browser sends it on
+// cross-origin fetch() requests. sameSite: "none" requires secure: true.
 export function sessionCookieOptions(expiresAt) {
+  const isProduction = process.env.NODE_ENV === "production";
   return {
     // JavaScript in the page cannot read the cookie (protects against XSS theft).
     httpOnly: true,
     // Only sent over HTTPS in production; plain HTTP locally in development.
-    secure: process.env.NODE_ENV === "production",
-    // Not sent on cross-site requests, which blocks most CSRF attacks.
-    sameSite: "lax",
+    secure: isProduction,
+    // "none" allows cross-site requests (needed for Vercel split domains);
+    // "lax" is fine for local development on localhost.
+    sameSite: isProduction ? "none" : "lax",
     expires: expiresAt,
     path: "/",
   };

@@ -16,3 +16,4 @@ coverage/
 
 # encrypted file storage (added in a later phase)
 storage/
+.vercel
